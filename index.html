@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CircaTech</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E0D12'/%3E%3Cpath d='M40.5 8.8C37.8 7.6 34.8 7 31.6 7C17.9 7 6.8 18.1 6.8 31.8C6.8 45.5 17.9 56.6 31.6 56.6C42.9 56.6 52.4 49 55.4 38.6C51.6 43.2 45.7 46 39.2 46C27.9 46 18.8 36.9 18.8 25.6C18.8 17.5 23.6 10.6 30.6 7.4C34.2 7.2 37.5 7.8 40.5 8.8Z' fill='%237C4DFF'/%3E%3Ccircle cx='42.8' cy='24.6' r='11.2' fill='%23C4B5FD'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            amethyst: '#7C3AED',
+            violetDeep: '#4C1D95',
+            lavender: '#C4B5FD',
+            gold: '#D4AF37',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg: #0E0D12;
+      --card: #15141B;
+      --card2: #1C1A24;
+      --text: #EFEDF5;
+      --muted: #938EA2;
+      --accent: #7A5CD6;
+      --accentSoft: #B7A8E6;
+      --gold: #8E74D1;
+      --goldText: #C4B8EB;
+      --border: #262430;
+      --borderStrong: #4A3E70;
+      --inputBg: #100F15;
+      --btnBg: #6647BA;
+      --btnHover: #7455CB;
+      --btnText: #FFFFFF;
+      --shadow: none;
+    }
+    html:not(.dark) {
+      --bg: #F6F5F8;
+      --card: #FFFFFF;
+      --card2: #F0EEF5;
+      --text: #1B1824;
+      --muted: #625C70;
+      --accent: #5C41A8;
+      --accentSoft: #5C41A8;
+      --gold: #6647BA;
+      --goldText: #4F3596;
+      --border: #E4E0EC;
+      --borderStrong: #BEB3DC;
+      --inputBg: #FAF9FC;
+      --btnBg: #5C41A8;
+      --btnHover: #4B338F;
+      --btnText: #FFFFFF;
+      --shadow: 0 1px 2px rgba(24, 18, 42, 0.04);
+    }
+    * { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      letter-spacing: -0.012em;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .brand-serif {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .app-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 12px !important;
+    }
+    .app-subcard {
+      background: var(--card2);
+      border: 1px solid var(--border);
+      border-radius: 8px !important;
+    }
+    .app-input {
+      background: var(--inputBg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px !important;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .app-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--card);
+    }
+    .text-muted { color: var(--muted); }
+    .text-accent { color: var(--accentSoft); }
+    .text-gold { color: var(--goldText); }
+    .border-app { border-color: var(--border); }
+
+    /* Grounded solid buttons */
+    .btn-primary {
+      background: var(--btnBg);
+      color: var(--btnText) !important;
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px !important;
+      box-shadow: none;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+    .btn-primary:hover { background: var(--btnHover); }
+    .btn-primary:active { transform: scale(0.985); }
+
+    /* Flat hairline tabs */
+    .tab-btn {
+      background: transparent !important;
+      border: none !important;
+      border-bottom: 2px solid transparent !important;
+      border-radius: 0 !important;
+      color: var(--muted);
+      padding: 0.7rem 0.2rem !important;
+      margin-right: 1.4rem;
+      font-weight: 500;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: transparent !important;
+      color: var(--text) !important;
+      border-bottom: 2px solid var(--accent) !important;
+      font-weight: 600;
+    }
+
+    #live-clock, #nap-clock, #meal-clock {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+      font-variant-numeric: tabular-nums;
+    }
+    #live-clock { font-weight: 600 !important; letter-spacing: -0.04em !important; }
+    #nap-clock { font-weight: 600 !important; letter-spacing: -0.03em !important; }
+    #meal-clock { font-weight: 600 !important; letter-spacing: -0.02em !important; }
+
+    header.app-card {
+      background: var(--bg) !important;
+      border-radius: 0 !important;
+      border-bottom: 1px solid var(--border) !important;
+      border-left: none !important;
+      border-right: none !important;
+      border-top: none !important;
+      box-shadow: none !important;
+    }
+
+    /* Slimmer range slider */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 3px;
+      background: var(--border);
+      border-radius: 99px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 2px solid var(--accent);
+      cursor: pointer;
+    }
+
+    /* Crisp Quick Nap dial */
+    #panel-nap .w-48.h-48 {
+      border-width: 1px !important;
+      border-color: var(--borderStrong) !important;
+      background: var(--card2) !important;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes subtlePulse {
+      0%, 100% { border-color: var(--borderStrong); }
+      50% { border-color: var(--accent); }
+    }
+    .ringing { animation: subtlePulse 1.4s ease-in-out infinite; }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Realistic Mobile App Push Notification Banner -->
+  <div id="push-notif" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80] w-[calc(100%-2rem)] max-w-sm hidden transition-all duration-300 -translate-y-4 opacity-0">
+    <div id="push-notif-card" class="app-card rounded-2xl p-3.5 flex items-start gap-3 shadow-lg border">
+      <div class="w-9 h-9 rounded-xl app-subcard flex items-center justify-center shrink-0">
+        <svg width="20" height="20" viewBox="0 0 64 64" fill="none">
+          <path d="M40.5 8.8C37.8 7.6 34.8 7 31.6 7C17.9 7 6.8 18.1 6.8 31.8C6.8 45.5 17.9 56.6 31.6 56.6C42.9 56.6 52.4 49 55.4 38.6C51.6 43.2 45.7 46 39.2 46C27.9 46 18.8 36.9 18.8 25.6C18.8 17.5 23.6 10.6 30.6 7.4C34.2 7.2 37.5 7.8 40.5 8.8Z" fill="#7C4DFF"/>
+          <circle cx="42.8" cy="24.6" r="11.2" fill="#C4B5FD"/>
+        </svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2 text-[10px]">
+          <span class="font-semibold tracking-wide">CircaTech</span>
+          <span id="push-time" class="text-muted">Sekarang</span>
+        </div>
+        <div id="push-msg" class="text-xs font-medium mt-0.5 leading-snug"></div>
+      </div>
+      <button id="push-close" type="button" class="text-muted hover:text-[var(--text)] shrink-0"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+    </div>
+  </div>
+
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] hidden">
+    <div class="app-card rounded-full px-5 py-2.5 text-xs font-medium flex items-center gap-2 border border-gold/40">
+      <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-accent"></i>
+      <span id="toast-text">OK</span>
+    </div>
+  </div>
+
+  <!-- Alarm Ringing Overlay -->
+  <div id="ring-modal" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="app-card ringing rounded-xl w-full max-w-sm p-7 text-center space-y-5 border">
+      <div class="w-16 h-16 mx-auto rounded-2xl btn-primary flex items-center justify-center">
+        <i data-lucide="bell-ring" class="w-8 h-8"></i>
+      </div>
+      <div>
+        <div id="ring-stage-badge" class="inline-block text-[11px] font-semibold px-3 py-1 rounded-full app-subcard text-gold mb-2">Tahap 1/3</div>
+        <div id="ring-time" class="font-mono text-5xl font-bold tracking-wider">06:30</div>
+        <div id="ring-sound-name" class="text-xs text-muted mt-1">Sunrise Chime</div>
+      </div>
+      <div id="ring-stimuli" class="flex items-center justify-center gap-2 flex-wrap text-xs"></div>
+      <div class="flex gap-2.5">
+        <button id="btn-snooze-now" type="button" class="flex-1 py-3 rounded-xl text-sm font-semibold app-subcard"></button>
+        <button id="btn-stop-now" type="button" class="flex-1 py-3 rounded-xl text-sm font-semibold btn-primary"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="app-card rounded-xl w-full max-w-md p-6 sm:p-7 space-y-5 relative">
+      <button id="close-auth" type="button" class="absolute top-4 end-4 w-8 h-8 rounded-full app-subcard flex items-center justify-center text-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl app-subcard flex items-center justify-center"><svg width="26" height="26" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CircaTech logo" class="shrink-0">
+          <defs>
+            <linearGradient id="ctArcGrad2" x1="10" y1="54" x2="48" y2="8" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#5B21B6"/>
+              <stop offset="55%" stop-color="#7C4DFF"/>
+              <stop offset="100%" stop-color="#C4B5FD"/>
+            </linearGradient>
+            <linearGradient id="ctOrbGrad2" x1="28" y1="14" x2="52" y2="38" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#DDD6FE"/>
+              <stop offset="100%" stop-color="#8B5CF6"/>
+            </linearGradient>
+          </defs>
+          <!-- Sweeping outer crescent matching uploaded CircaTech emblem -->
+          <path d="M40.5 8.8C37.8 7.6 34.8 7 31.6 7C17.9 7 6.8 18.1 6.8 31.8C6.8 45.5 17.9 56.6 31.6 56.6C42.9 56.6 52.4 49 55.4 38.6C51.6 43.2 45.7 46 39.2 46C27.9 46 18.8 36.9 18.8 25.6C18.8 17.5 23.6 10.6 30.6 7.4C34.2 7.2 37.5 7.8 40.5 8.8Z" fill="url(#ctArcGrad2)"/>
+          <!-- Nestled inner sphere/crescent dot in upper-right hollow -->
+          <path d="M42.8 13.4C36.6 13.4 31.6 18.4 31.6 24.6C31.6 30.8 36.6 35.8 42.8 35.8C49 35.8 54 30.8 54 24.6C54 18.4 49 13.4 42.8 13.4Z" fill="url(#ctOrbGrad2)"/>
+          <path d="M45.2 15.2C41.8 16.5 39.4 19.9 39.4 23.8C39.4 28.9 43.5 33 48.6 33C50.2 33 51.7 32.6 53 31.8C50.9 34.3 47.7 35.8 44.2 35.8C37.8 35.8 32.6 30.6 32.6 24.2C32.6 18.7 36.4 14.1 41.6 13C43.1 13.1 44.2 13.9 45.2 15.2Z" fill="#1E1436" fill-opacity="0.22"/>
+        </svg></div>
+        <div>
+          <h2 id="auth-title" class="text-lg font-bold"></h2>
+          <p id="auth-sub" class="text-xs text-muted"></p>
+        </div>
+      </div>
+
+      <!-- Sign Up Step 1 -->
+      <div id="step-1" class="space-y-3.5">
+        <div>
+          <label class="block text-xs text-muted mb-1" data-k="fullname"></label>
+          <input id="su-name" type="text" class="w-full app-input rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-muted mb-1" data-k="age"></label>
+            <input id="su-age" type="number" min="10" max="99" class="w-full app-input rounded-xl px-3.5 py-2.5 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-muted mb-1" data-k="status"></label>
+            <select id="su-status" class="w-full app-input rounded-xl px-3 py-2.5 text-sm"></select>
+          </div>
+        </div>
+        <button id="btn-su-next" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold btn-primary" data-k="next"></button>
+        <div class="flex items-center gap-3 text-[11px] text-muted"><div class="flex-1 h-px bg-[var(--border)]"></div><span data-k="or"></span><div class="flex-1 h-px bg-[var(--border)]"></div></div>
+        <button id="btn-google-1" type="button" class="w-full py-2.5 rounded-xl text-sm font-medium app-subcard flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12S6.7 21.6 12 21.6c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.2H12z"/></svg>
+          <span data-k="google"></span>
+        </button>
+        <p class="text-[11px] text-center text-muted"><span data-k="haveAcct"></span> <button id="go-login" type="button" class="text-gold font-semibold hover:underline" data-k="signIn"></button></p>
+      </div>
+
+      <!-- Sign Up Step 2 -->
+      <div id="step-2" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs text-muted mb-1" data-k="email"></label>
+          <input id="su-email" type="email" class="w-full app-input rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-muted mb-1" data-k="username"></label>
+          <input id="su-user" type="text" class="w-full app-input rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-muted mb-1" data-k="password"></label>
+          <input id="su-pass" type="password" class="w-full app-input rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div class="flex gap-2">
+          <button id="btn-su-back" type="button" class="px-4 py-2.5 rounded-xl text-sm app-subcard" data-k="back"></button>
+          <button id="btn-su-done" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold btn-primary" data-k="finishSignUp"></button>
+        </div>
+      </div>
+
+      <!-- Returning Login -->
+      <div id="step-login" class="hidden space-y-3.5">
+        <div>
+          <label class="block text-xs text-muted mb-1" data-k="userOrEmail"></label>
+          <input id="li-id" type="text" class="w-full app-input rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs text-muted mb-1" data-k="password"></label>
+          <input id="li-pass" type="password" class="w-full app-input rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <button id="btn-li-done" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold btn-primary" data-k="signIn"></button>
+        <div class="flex items-center gap-3 text-[11px] text-muted"><div class="flex-1 h-px bg-[var(--border)]"></div><span data-k="or"></span><div class="flex-1 h-px bg-[var(--border)]"></div></div>
+        <button id="btn-google-2" type="button" class="w-full py-2.5 rounded-xl text-sm font-medium app-subcard flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.7-2.6C16.9 3.3 14.7 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12S6.7 21.6 12 21.6c6.9 0 9.6-4.8 9.6-7.3 0-.5-.1-.9-.1-1.2H12z"/></svg>
+          <span data-k="google"></span>
+        </button>
+        <p class="text-[11px] text-center text-muted"><span data-k="newUser"></span> <button id="go-signup" type="button" class="text-gold font-semibold hover:underline" data-k="signUp"></button></p>
+      </div>
+      <p id="auth-err" class="hidden text-xs text-rose-500 text-center"></p>
+    </div>
+  </div>
+
+  <!-- Profile Modal -->
+  <div id="prof-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="app-card rounded-xl w-full max-w-md p-6 sm:p-7 space-y-4 relative">
+      <button id="close-prof" type="button" class="absolute top-4 end-4 w-8 h-8 rounded-full app-subcard flex items-center justify-center text-muted"><i data-lucide="x" class="w-4 h-4"></i></button>
+      <div class="flex items-center gap-3">
+        <div id="pf-av" class="w-12 h-12 rounded-2xl btn-primary flex items-center justify-center text-lg font-bold">U</div>
+        <div>
+          <h2 class="text-lg font-bold" data-k="profile"></h2>
+          <p id="pf-prov" class="text-xs text-gold font-mono"></p>
+        </div>
+      </div>
+      <div id="pf-warn" class="hidden rounded-xl bg-amber-500/15 border border-amber-500/40 px-3.5 py-2.5 text-xs" data-k="completeProfileMsg"></div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs text-muted mb-1" data-k="fullname"></label>
+          <input id="pf-name" type="text" class="w-full app-input rounded-xl px-3.5 py-2 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-muted mb-1" data-k="age"></label>
+            <input id="pf-age" type="number" min="10" max="99" class="w-full app-input rounded-xl px-3.5 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs text-muted mb-1" data-k="status"></label>
+            <select id="pf-status" class="w-full app-input rounded-xl px-3 py-2 text-sm"></select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs">
+          <div class="app-subcard rounded-xl p-2.5"><div class="text-muted" data-k="username"></div><div id="pf-user" class="font-mono mt-0.5 truncate">-</div></div>
+          <div class="app-subcard rounded-xl p-2.5"><div class="text-muted" data-k="email"></div><div id="pf-email" class="font-mono mt-0.5 truncate">-</div></div>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button id="btn-pf-save" type="button" class="flex-1 py-2.5 rounded-xl text-sm font-semibold btn-primary" data-k="save"></button>
+        <button id="btn-logout" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium app-subcard text-rose-500" data-k="logout"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 app-card border-x-0 border-t-0 rounded-none">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="CircaTech logo" class="shrink-0">
+          <defs>
+            <linearGradient id="ctArcGrad" x1="10" y1="54" x2="48" y2="8" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#5B21B6"/>
+              <stop offset="55%" stop-color="#7C4DFF"/>
+              <stop offset="100%" stop-color="#C4B5FD"/>
+            </linearGradient>
+            <linearGradient id="ctOrbGrad" x1="28" y1="14" x2="52" y2="38" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#DDD6FE"/>
+              <stop offset="100%" stop-color="#8B5CF6"/>
+            </linearGradient>
+          </defs>
+          <!-- Sweeping outer crescent matching uploaded CircaTech emblem -->
+          <path d="M40.5 8.8C37.8 7.6 34.8 7 31.6 7C17.9 7 6.8 18.1 6.8 31.8C6.8 45.5 17.9 56.6 31.6 56.6C42.9 56.6 52.4 49 55.4 38.6C51.6 43.2 45.7 46 39.2 46C27.9 46 18.8 36.9 18.8 25.6C18.8 17.5 23.6 10.6 30.6 7.4C34.2 7.2 37.5 7.8 40.5 8.8Z" fill="url(#ctArcGrad)"/>
+          <!-- Nestled inner sphere/crescent dot in upper-right hollow -->
+          <path d="M42.8 13.4C36.6 13.4 31.6 18.4 31.6 24.6C31.6 30.8 36.6 35.8 42.8 35.8C49 35.8 54 30.8 54 24.6C54 18.4 49 13.4 42.8 13.4Z" fill="url(#ctOrbGrad)"/>
+          <path d="M45.2 15.2C41.8 16.5 39.4 19.9 39.4 23.8C39.4 28.9 43.5 33 48.6 33C50.2 33 51.7 32.6 53 31.8C50.9 34.3 47.7 35.8 44.2 35.8C37.8 35.8 32.6 30.6 32.6 24.2C32.6 18.7 36.4 14.1 41.6 13C43.1 13.1 44.2 13.9 45.2 15.2Z" fill="#1E1436" fill-opacity="0.22"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="brand-serif font-bold text-xl tracking-tight leading-none">Circa<span class="text-accent">Tech</span></div>
+          <div class="text-[9.5px] font-medium text-muted tracking-wide mt-0.5 hidden sm:block">AI-Powered Sleep Assistant</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <select id="lang-sel" aria-label="Language" class="app-input rounded-lg px-2.5 py-1.5 text-[11px] font-medium cursor-pointer">
+          <option value="id">ID</option>
+          <option value="en">EN</option>
+          <option value="ar">AR • العربية</option>
+          <option value="ja">JA • 日本語</option>
+          <option value="ko">KO • 한국어</option>
+          <option value="zh">ZH • 中文</option>
+          <option value="fr">FR</option>
+          <option value="pt">PT</option>
+          <option value="es">ES</option>
+          <option value="de">DE</option>
+        </select>
+        <button id="btn-theme" type="button" aria-label="Theme" class="w-8 h-8 rounded-lg app-subcard flex items-center justify-center text-gold">
+          <i id="theme-ico" data-lucide="sun" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-auth-open" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium btn-primary" data-k="signIn"></button>
+        <button id="btn-prof-open" type="button" class="hidden items-center gap-2 px-2.5 py-1.5 rounded-full text-xs font-semibold app-subcard relative">
+          <span id="hdr-av" class="w-6 h-6 rounded-full btn-primary flex items-center justify-center text-[10px] font-bold">U</span>
+          <span id="hdr-name" class="hidden sm:inline max-w-[90px] truncate"></span>
+          <span id="hdr-dot" class="hidden w-2.5 h-2.5 rounded-full bg-amber-400 absolute -top-0.5 -end-0.5"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- App Tabs -->
+    <div class="max-w-5xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
+      <button data-tab="alarm" class="tab-btn active shrink-0 px-4 py-2 rounded-xl text-xs font-semibold app-subcard flex items-center gap-1.5"><i data-lucide="alarm-clock" class="w-3.5 h-3.5"></i> <span data-k="tabAlarm"></span></button>
+      <button data-tab="habits" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs font-semibold app-subcard flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> <span data-k="tabHabits"></span></button>
+      <button data-tab="nap" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs font-semibold app-subcard flex items-center gap-1.5"><i data-lucide="zap" class="w-3.5 h-3.5"></i> <span data-k="tabNap"></span></button>
+      <button data-tab="log" class="tab-btn shrink-0 px-4 py-2 rounded-xl text-xs font-semibold app-subcard flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i> <span data-k="tabLog"></span></button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 py-6 pb-16 space-y-6">
+
+    <!-- ==================== TAB 1: ALARM & AUDIO ==================== -->
+    <section id="panel-alarm" class="tab-panel space-y-5">
+      <!-- Live Digital Clock -->
+      <div class="app-card rounded-xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-mono text-gold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="live-date"></span>
+          </div>
+          <div id="live-clock" class="font-mono text-5xl sm:text-6xl font-bold tracking-wider mt-1">00:00:00</div>
+          <div id="alarm-countdown" class="text-xs text-muted mt-1.5"></div>
+        </div>
+        <div class="flex flex-col gap-2 min-w-[180px]">
+          <button id="btn-test-alarm" type="button" class="py-2.5 px-4 rounded-xl text-xs font-semibold btn-primary flex items-center justify-center gap-2">
+            <i data-lucide="bell" class="w-4 h-4"></i> <span data-k="testAlarm"></span>
+          </button>
+          <button id="btn-offline" type="button" class="py-2 px-4 rounded-xl text-xs font-medium app-subcard flex items-center justify-center gap-2">
+            <span id="off-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="off-txt"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Alarm Time & Controls -->
+        <div class="app-card rounded-xl p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="alarm-clock" class="w-4 h-4 text-gold"></i> <span data-k="alarmSettings"></span></h2>
+            <label class="inline-flex items-center cursor-pointer">
+              <input id="chk-alarm" type="checkbox" checked class="w-4 h-4 accent-[#7C3AED]" />
+            </label>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-muted mb-1" data-k="wakeTime"></label>
+              <input id="inp-time" type="time" value="06:30" class="w-full app-input rounded-xl px-3.5 py-2.5 font-mono text-2xl font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs text-muted mb-1" data-k="snoozeLimit"></label>
+              <select id="inp-snooze" class="w-full app-input rounded-xl px-3 py-3 text-sm"></select>
+            </div>
+          </div>
+
+          <!-- Alarm Repeat Days (Fullday, Mon-Sun, None) -->
+          <div class="pt-2 border-t border-app space-y-2">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              <span class="font-medium text-muted" data-k="repeatLbl"></span>
+              <span id="repeat-summary" class="font-mono text-gold"></span>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="btn-rep-all" type="button" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium app-subcard" data-k="fullday"></button>
+              <button id="btn-rep-none" type="button" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium app-subcard" data-k="noneDays"></button>
+            </div>
+            <div id="repeat-days-grid" class="grid grid-cols-7 gap-1"></div>
+          </div>
+
+          <!-- Device Output Controls -->
+          <div class="space-y-3 pt-2 border-t border-app">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span data-k="sunriseLight"></span>
+                <span id="sun-val" class="font-mono text-gold">80%</span>
+              </div>
+              <input id="inp-sun" type="range" min="0" max="100" value="80" class="w-full" />
+            </div>
+            <!-- 3-Stage Progressive Snooze Strip -->
+            <div class="pt-2 border-t border-app space-y-2">
+              <div class="text-[11px] font-medium text-muted" data-k="snoozeStages"></div>
+              <div class="grid grid-cols-3 gap-1.5 text-[10px] font-medium" id="stage-preview-strip"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <label class="app-subcard rounded-xl p-3 flex items-center justify-between gap-2 cursor-pointer text-xs">
+                <span data-k="fineMist"></span>
+                <input id="chk-mist" type="checkbox" checked class="w-4 h-4 accent-[#7C3AED]" />
+              </label>
+              <label class="app-subcard rounded-xl p-3 flex items-center justify-between gap-2 cursor-pointer text-xs">
+                <span data-k="gentleTouch"></span>
+                <input id="chk-touch" type="checkbox" checked class="w-4 h-4 accent-[#D4AF37]" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alarm Sound Studio (Built-in + Custom MP3) -->
+        <div class="app-card rounded-xl p-6 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="music" class="w-4 h-4 text-gold"></i> <span data-k="soundStudio"></span></h2>
+            <span id="active-sound-pill" class="text-[10px] font-mono px-2.5 py-1 rounded-full app-subcard text-accent truncate max-w-[140px]">Sunrise Chime</span>
+          </div>
+
+          <select id="sel-sound" class="w-full app-input rounded-xl px-3.5 py-2.5 text-sm"></select>
+
+          <div class="flex gap-2">
+            <button id="btn-play-snd" type="button" class="flex-1 py-2.5 rounded-xl text-xs font-semibold app-subcard flex items-center justify-center gap-1.5">
+              <i data-lucide="play" class="w-3.5 h-3.5 text-accent"></i> <span data-k="play"></span>
+            </button>
+            <button id="btn-stop-snd" type="button" class="px-4 py-2.5 rounded-xl text-xs font-semibold app-subcard flex items-center justify-center gap-1.5">
+              <i data-lucide="square" class="w-3.5 h-3.5"></i> <span data-k="stop"></span>
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-app space-y-2">
+            <label class="cursor-pointer w-full py-2.5 px-4 rounded-xl text-xs font-semibold btn-primary flex items-center justify-center gap-2">
+              <i data-lucide="upload" class="w-4 h-4"></i> <span data-k="uploadMp3"></span>
+              <input id="inp-mp3" type="file" accept="audio/mpeg,audio/mp3,.mp3,audio/*" class="hidden" />
+            </label>
+            <div class="flex items-center justify-between gap-2 text-xs text-muted">
+              <span id="mp3-name" class="truncate"></span>
+              <button id="btn-del-mp3" type="button" class="hidden text-rose-500 font-medium hover:underline shrink-0" data-k="remove"></button>
+            </div>
+            <audio id="mp3-el" class="hidden"></audio>
+          </div>
+        </div>
+      </div>
+
+      <!-- Multiple Alarms List (Real Alarm Clock App) -->
+      <div class="app-card p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="list" class="w-4 h-4 text-gold"></i> <span data-k="myAlarms"></span></h2>
+            <p class="text-[11px] text-muted mt-0.5" data-k="multiHint"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="inp-alarm-label" type="text" placeholder="Label" class="app-input px-3 py-1.5 text-xs w-36" />
+            <button id="btn-add-alarm" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold btn-primary flex items-center gap-1.5 shrink-0">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> <span data-k="addAlarm"></span>
+            </button>
+          </div>
+        </div>
+        <div id="alarms-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: HABITS & MEAL TIMER ==================== -->
+    <section id="panel-habits" class="tab-panel hidden space-y-5">
+      <!-- Sleep Goal -->
+      <div class="app-card rounded-xl p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold" data-k="sleepGoal"></h2>
+          <span id="goal-sched" class="font-mono text-xs text-gold">22:30 – 06:00</span>
+        </div>
+        <div id="goal-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+
+      <!-- Meal & Shower Live Buffers -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="app-card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="utensils" class="w-4 h-4 text-gold"></i> <span data-k="mealTitle"></span></h2>
+            <span id="meal-badge" class="text-[10px] px-2 py-0.5 rounded-full app-subcard text-muted"></span>
+          </div>
+          <div id="meal-clock" class="font-mono text-3xl font-bold text-accent">02:30:00</div>
+          <div class="flex gap-2">
+            <button id="btn-meal-start" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold btn-primary" data-k="mealBtn"></button>
+            <button id="btn-meal-reset" type="button" class="px-3.5 py-2 rounded-lg text-xs font-medium app-subcard" data-k="reset"></button>
+          </div>
+        </div>
+
+        <div class="app-card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="droplets" class="w-4 h-4 text-gold"></i> <span data-k="bathTitle"></span></h2>
+            <span id="bath-badge" class="text-[10px] px-2 py-0.5 rounded-full app-subcard text-muted"></span>
+          </div>
+          <div id="bath-clock" class="font-mono text-3xl font-bold text-accent">01:30:00</div>
+          <div class="flex gap-2">
+            <button id="btn-bath-start" type="button" class="flex-1 py-2 px-3 rounded-lg text-xs font-semibold btn-primary" data-k="bathBtn"></button>
+            <button id="btn-bath-reset" type="button" class="px-3.5 py-2 rounded-lg text-xs font-medium app-subcard" data-k="reset"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sleep Posture Sensor (mmWave Through-Blanket + net net net / cekring) -->
+      <div class="app-card p-6 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="radar" class="w-4 h-4 text-gold"></i> <span data-k="posture"></span></h2>
+            <p class="text-[11px] text-muted mt-0.5" data-k="radarNote"></p>
+          </div>
+          <label class="inline-flex items-center gap-2 text-xs app-subcard px-3 py-1.5 cursor-pointer shrink-0">
+            <input id="chk-blanket" type="checkbox" checked class="w-3.5 h-3.5 accent-[#6540C7]" />
+            <span data-k="blanketOn"></span>
+          </label>
+        </div>
+        <div id="pos-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <div id="posture-status" class="app-subcard px-4 py-3 flex items-center justify-between gap-3 text-xs">
+          <span id="posture-msg" class="font-medium"></span>
+          <span id="posture-cue" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full"></span>
+        </div>
+      </div>
+
+      <!-- Pre-Sleep Quality Checklist -->
+      <div class="app-card p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold flex items-center gap-2"><i data-lucide="list-checks" class="w-4 h-4 text-gold"></i> <span data-k="stepsTitle"></span></h2>
+          <span id="steps-progress" class="font-mono text-xs text-gold">0/6</span>
+        </div>
+        <div id="steps-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+
+      <!-- Reminders -->
+      <div class="app-card p-6 space-y-3">
+        <h2 class="text-sm font-bold" data-k="reminders"></h2>
+        <div id="habit-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: QUICK NAP ==================== -->
+    <section id="panel-nap" class="tab-panel hidden">
+      <div class="app-card rounded-xl p-8 max-w-md mx-auto text-center space-y-6">
+        <div class="flex items-center justify-center gap-2">
+          <h2 class="text-base font-bold" data-k="napTitle"></h2>
+          <span class="text-[10px] font-mono px-2 py-0.5 rounded-full app-subcard text-gold" data-k="noSnooze"></span>
+        </div>
+        <div class="w-48 h-48 mx-auto rounded-full border-4 border-[var(--gold)] flex flex-col items-center justify-center app-subcard">
+          <div id="nap-clock" class="font-mono text-5xl font-bold">15:00</div>
+          <div id="nap-lbl" class="text-[11px] font-mono text-accent mt-1"></div>
+        </div>
+        <div class="flex justify-center gap-2">
+          <button data-n="10" class="nap-btn px-3.5 py-1.5 rounded-xl text-xs font-medium app-subcard">10m</button>
+          <button data-n="15" class="nap-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold btn-primary">15m</button>
+          <button data-n="20" class="nap-btn px-3.5 py-1.5 rounded-xl text-xs font-medium app-subcard">20m</button>
+        </div>
+        <div class="flex gap-2.5">
+          <button id="btn-nap-go" type="button" class="flex-1 py-3 rounded-xl text-sm font-semibold btn-primary"></button>
+          <button id="btn-nap-rst" type="button" class="px-5 py-3 rounded-xl text-sm font-medium app-subcard" data-k="reset"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SLEEP LOG ==================== -->
+    <section id="panel-log" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-3 gap-3 text-center">
+        <div class="app-card rounded-2xl p-4"><div class="text-xs text-muted" data-k="score"></div><div id="kpi-score" class="font-mono text-3xl font-bold text-gold mt-1">86</div></div>
+        <div class="app-card rounded-2xl p-4"><div class="text-xs text-muted" data-k="avg"></div><div id="kpi-avg" class="font-mono text-3xl font-bold mt-1">7.3h</div></div>
+        <div class="app-card rounded-2xl p-4"><div class="text-xs text-muted" data-k="noSnoozeDays"></div><div id="kpi-ns" class="font-mono text-3xl font-bold text-accent mt-1">5/7</div></div>
+      </div>
+
+      <div class="app-card rounded-xl p-6 space-y-3">
+        <h2 class="text-sm font-bold" data-k="weeklyTrend"></h2>
+        <div class="relative h-64 w-full"><canvas id="sleepChart"></canvas></div>
+      </div>
+
+      <!-- Add Today's Sleep Log -->
+      <div class="app-card rounded-xl p-6 flex flex-col sm:flex-row sm:items-end gap-3">
+        <div class="flex-1">
+          <label class="block text-xs text-muted mb-1" data-k="logHours"></label>
+          <input id="inp-log-hrs" type="number" step="0.1" min="1" max="14" value="7.5" class="w-full app-input rounded-xl px-3.5 py-2.5 text-sm font-mono" />
+        </div>
+        <label class="app-subcard rounded-xl px-4 py-2.5 flex items-center gap-2 text-xs cursor-pointer">
+          <input id="chk-log-ns" type="checkbox" checked class="w-4 h-4 accent-[#7C3AED]" />
+          <span data-k="noSnooze"></span>
+        </label>
+        <button id="btn-add-log" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold btn-primary" data-k="saveLog"></button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== 10 COMPLETE UNIFORM LANGUAGES ====================
+    const L = {
+      id: {
+        snoozeStages:"Tahap Tunda Alarm", stageLbl:"Tahap", s1:"Bunyi", s2:"Bunyi + Sentuh", s3:"Bunyi + Sentuh + Semprot", stSound:"Bunyi", stTouch:"Sentuh", stSpray:"Semprot", maxReached:"Batas akhir",
+        bathTitle:"Jeda Habis Mandi (1–2 Jam)", bathBtn:"Baru Selesai Mandi", radarNote:"Sensor mmWave menembus selimut untuk mendeteksi posisi tidur", blanketOn:"Pakai selimut", posGood:"Posisi sudah bagus", posBad:"Posisi kurang bagus — segera perbaiki", stepsTitle:"Langkah Tidur Berkualitas", steps:["Tidak langsung tidur 2–3 jam habis makan","Mandi air hangat 1–2 jam sebelum tidur","Stop olahraga berat 2–3 jam sebelumnya","Kurangi layar & redupkan lampu","Cek posisi tidur (sudah benar)","Aktifkan alarm & batas snooze"], notifNow:"Sekarang", notifGood:"posisi tidur anda sudah benar,selamat beristirahat!", notifBad:"maaf posisi tidur anda belum benar", cueGood:"sudah benar", cueBad:"belum benar", repeatLbl:"Ulangi Hari", fullday:"Fullday", noneDays:"Tidak ada", myAlarms:"Daftar Alarm Saya", multiHint:"Tambah banyak alarm bebas per hari atau lebih dari 1 kali di hari yang sama", addAlarm:"Tambah Alarm", labelPh:"Label (mis. Kuliah)", emptyAlarms:"Belum ada alarm tersimpan.", dir:'ltr', tabAlarm:'Alarm & Suara', tabHabits:'Kebiasaan', tabNap:'Nap Cepat', tabLog:'Laporan',
+        signIn:'Masuk', signUp:'Daftar', logout:'Logout', profile:'Profil', save:'Simpan', next:'Lanjut', back:'Kembali', or:'atau',
+        fullname:'Nama Lengkap', age:'Umur', status:'Status', email:'Email', username:'Username', password:'Password', userOrEmail:'Username / Email',
+        google:'Masuk dengan Google', haveAcct:'Sudah punya akun?', newUser:'Pengguna baru?', finishSignUp:'Daftar & Masuk',
+        signupTitle:'Daftar Akun', step1:'Langkah 1/2 — Data Diri', step2:'Langkah 2/2 — Akun', loginTitle:'Masuk', loginSub:'Username/email & password',
+        completeProfileMsg:'Lengkapi umur & status Anda di profil.', localAcct:'Akun CircaTech', googleAcct:'Akun Google',
+        statuses:['Mahasiswa','Pekerja','Pekerja Shift','Siswa','Freelancer','Lainnya'], selectOpt:'Pilih',
+        testAlarm:'Tes Alarm', online:'Online (Wi-Fi)', offline:'Offline (RTC)', alarmSettings:'Pengaturan Alarm', wakeTime:'Jam Bangun',
+        snoozeLimit:'Batas Snooze', snoozeOpts:['Tanpa Snooze','1× (10 mnt)','2× (10 mnt)','3× (10 mnt)'],
+        sunriseLight:'Lampu Sunrise', fineMist:'Spray Halus', gentleTouch:'Sentuhan Lembut',
+        soundStudio:'Suara Alarm', play:'Putar', stop:'Stop', uploadMp3:'Upload File MP3', noMp3:'Belum ada MP3', remove:'Hapus',
+        sndOpts:{ sunrise:"Bawaan: Sunrise Chime", bell:"Bawaan: Morning Bell", pulse:"Bawaan: Soft Pulse", rain:"Bawaan: Calm Rain", zen:"Bawaan: Zen Bowl", breeze:"Bawaan: Forest Breeze", harp:"Bawaan: Crystal Harp", warmth:"Bawaan: Deep Warmth", digital:"Bawaan: Classic Digital", custom:"Custom MP3" },
+        sleepGoal:'Tujuan Tidur', goals:[['Konsisten','22:30 – 06:00'],['Bangun Pagi','21:45 – 05:15'],['Anti Begadang','23:00 – 06:30'],['Pulih Energi','22:00 – 06:00']],
+        mealTitle:'Jeda Habis Makan (2–3 Jam)', mealBtn:'Baru Selesai Makan', mealOff:'Belum aktif', mealOn:'Aktif', mealDone:'Aman berbaring',
+        reset:'Reset', reminders:'Pengingat Kebiasaan',
+        habits:[['Mandi air hangat','1–2 jam sebelum tidur'],['Stop olahraga berat','2–3 jam sebelum tidur'],['Kurangi layar','30 menit sebelum tidur']],
+        posture:'Posisi Tidur', postures:["Miring Kiri","Telentang","Miring Kanan","Tengkurap"],
+        napTitle:'Nap Cepat', noSnooze:'Tanpa Snooze', start:'Mulai', pause:'Jeda', ready:'SIAP', running:'BERJALAN', done:'SELESAI',
+        score:'Skor', avg:'Rata-rata', noSnoozeDays:'Tanpa Snooze', weeklyTrend:'Tren 7 Hari', logHours:'Durasi Tidur (jam)', saveLog:'Catat',
+        days:['Sen','Sel','Rab','Kam','Jum','Sab','Min'], nextAlarm:'Alarm berikutnya:', snoozeNow:'Snooze', stopNow:'Stop',
+        errReq:'Lengkapi semua kolom.', toastSaved:'Tersimpan', toastMp3:'MP3 siap dipakai', chartLabel:'Jam Tidur'
+      },
+      en: {
+        snoozeStages:"Snooze Stages", stageLbl:"Stage", s1:"Sound", s2:"Sound + Touch", s3:"Sound + Touch + Spray", stSound:"Sound", stTouch:"Touch", stSpray:"Spray", maxReached:"Final stage",
+        bathTitle:"After-Shower Buffer (1–2h)", bathBtn:"Just Showered", radarNote:"mmWave sensor reads posture through your blanket", blanketOn:"With blanket", posGood:"Good posture", posBad:"Poor posture — adjust position", stepsTitle:"Quality Sleep Steps", steps:["Wait 2–3h after eating before lying down","Warm shower 1–2h before bed","Stop heavy workouts 2–3h prior","Dim lights & reduce screens","Check posture (correct)","Set alarm & snooze limit"], notifNow:"Now", notifGood:"Your sleep posture is correct, have a restful sleep!", notifBad:"Sorry, your sleep posture is incorrect", cueGood:"correct", cueBad:"incorrect", repeatLbl:"Repeat Days", fullday:"Fullday", noneDays:"None", myAlarms:"My Alarms", multiHint:"Add multiple alarms for different days or multiple times on the same day", addAlarm:"Add Alarm", labelPh:"Label (e.g. Class)", emptyAlarms:"No alarms saved yet.", dir:'ltr', tabAlarm:'Alarm & Sound', tabHabits:'Habits', tabNap:'Quick Nap', tabLog:'Sleep Log',
+        signIn:'Sign In', signUp:'Sign Up', logout:'Logout', profile:'Profile', save:'Save', next:'Next', back:'Back', or:'or',
+        fullname:'Full Name', age:'Age', status:'Status', email:'Email', username:'Username', password:'Password', userOrEmail:'Username / Email',
+        google:'Continue with Google', haveAcct:'Have an account?', newUser:'New user?', finishSignUp:'Create & Enter',
+        signupTitle:'Create Account', step1:'Step 1/2 — About You', step2:'Step 2/2 — Credentials', loginTitle:'Sign In', loginSub:'Username/email & password',
+        completeProfileMsg:'Please complete your age & status.', localAcct:'CircaTech Account', googleAcct:'Google Account',
+        statuses:['College Student','Worker','Shift Worker','School Student','Freelancer','Other'], selectOpt:'Select',
+        testAlarm:'Test Alarm', online:'Online (Wi-Fi)', offline:'Offline (RTC)', alarmSettings:'Alarm Settings', wakeTime:'Wake Time',
+        snoozeLimit:'Snooze Limit', snoozeOpts:['No Snooze','1× (10 min)','2× (10 min)','3× (10 min)'],
+        sunriseLight:'Sunrise Light', fineMist:'Fine Mist', gentleTouch:'Gentle Touch',
+        soundStudio:'Alarm Sound', play:'Play', stop:'Stop', uploadMp3:'Upload MP3 File', noMp3:'No MP3 selected', remove:'Remove',
+        sndOpts:{ sunrise:"Built-in: Sunrise Chime", bell:"Built-in: Morning Bell", pulse:"Built-in: Soft Pulse", rain:"Built-in: Calm Rain", zen:"Built-in: Zen Bowl", breeze:"Built-in: Forest Breeze", harp:"Built-in: Crystal Harp", warmth:"Built-in: Deep Warmth", digital:"Built-in: Classic Digital", custom:"Custom MP3" },
+        sleepGoal:'Sleep Goal', goals:[['Consistent','22:30 – 06:00'],['Early Bird','21:45 – 05:15'],['No Late Night','23:00 – 06:30'],['Recover','22:00 – 06:00']],
+        mealTitle:'After-Meal Buffer (2–3h)', mealBtn:'Just Ate', mealOff:'Inactive', mealOn:'Running', mealDone:'Ready for bed',
+        reset:'Reset', reminders:'Habit Reminders',
+        habits:[['Warm shower','1–2h before bed'],['Stop heavy workout','2–3h before bed'],['Reduce screens','30 min before bed']],
+        posture:'Sleep Posture', postures:["Left Side","On Back","Right Side","On Stomach"],
+        napTitle:'Quick Nap', noSnooze:'No Snooze', start:'Start', pause:'Pause', ready:'READY', running:'RUNNING', done:'DONE',
+        score:'Score', avg:'Average', noSnoozeDays:'No Snooze', weeklyTrend:'7-Day Trend', logHours:'Sleep Hours', saveLog:'Log',
+        days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'], nextAlarm:'Next alarm:', snoozeNow:'Snooze', stopNow:'Stop',
+        errReq:'Please fill all fields.', toastSaved:'Saved', toastMp3:'MP3 ready', chartLabel:'Sleep Hours'
+      },
+      ar: {
+        snoozeStages:"مراحل التأجيل", stageLbl:"المرحلة", s1:"صوت", s2:"صوت + لمس", s3:"صوت + لمس + رذاذ", stSound:"صوت", stTouch:"لمس", stSpray:"رذاذ", maxReached:"الحد الأخير",
+        bathTitle:"فاصل بعد الاستحمام (1-2 س)", bathBtn:"انتهيت من الاستحمام", radarNote:"مستشعر mmWave يكتشف الوضعية عبر الغطاء", blanketOn:"مع غطاء", posGood:"وضعية جيدة", posBad:"وضعية غير مناسبة — عدّلها", stepsTitle:"خطوات نوم جيد", steps:["انتظر 2-3 ساعات بعد الأكل","حمام دافئ قبل النوم 1-2 س","أوقف الرياضة الشاقة","قلل الشاشات وخفف الإضاءة","تحقق من الوضعية (صحيح)","اضبط المنبه وحد الغفوة"], notifNow:"الآن", notifGood:"وضعية نومك صحيحة، نوماً هنيئاً!", notifBad:"عذراً، وضعية نومك غير صحيحة بعد", cueGood:"صحيح", cueBad:"غير صحيح", repeatLbl:"تكرار الأيام", fullday:"كل يوم", noneDays:"لا يوجد", myAlarms:"قائمة المنبهات", multiHint:"أضف عدة منبهات لأيام مختلفة أو أكثر من مرة في اليوم نفسه", addAlarm:"إضافة منبه", labelPh:"تسمية (مثلاً: عمل)", emptyAlarms:"لا توجد منبهات بعد.", dir:'rtl', tabAlarm:'المنبه والصوت', tabHabits:'العادات', tabNap:'قيلولة سريعة', tabLog:'السجل',
+        signIn:'دخول', signUp:'تسجيل', logout:'خروج', profile:'الملف', save:'حفظ', next:'التالي', back:'رجوع', or:'أو',
+        fullname:'الاسم الكامل', age:'العمر', status:'الفئة', email:'البريد', username:'اسم المستخدم', password:'كلمة المرور', userOrEmail:'المستخدم أو البريد',
+        google:'الدخول عبر Google', haveAcct:'لديك حساب؟', newUser:'مستخدم جديد؟', finishSignUp:'تسجيل ودخول',
+        signupTitle:'إنشاء حساب', step1:'الخطوة 1/2 — البيانات', step2:'الخطوة 2/2 — الحساب', loginTitle:'تسجيل الدخول', loginSub:'اسم المستخدم وكلمة المرور',
+        completeProfileMsg:'أكمل العمر والفئة في ملفك.', localAcct:'حساب CircaTech', googleAcct:'حساب Google',
+        statuses:['طالب جامعي','موظف','عامل مناوبات','تلميذ','مستقل','أخرى'], selectOpt:'اختر',
+        testAlarm:'اختبار المنبه', online:'متصل (Wi-Fi)', offline:'دون اتصال (RTC)', alarmSettings:'إعدادات المنبه', wakeTime:'وقت الاستيقاظ',
+        snoozeLimit:'حد الغفوة', snoozeOpts:['بدون غفوة','1× (10 د)','2× (10 د)','3× (10 د)'],
+        sunriseLight:'إضاءة الشروق', fineMist:'رذاذ ناعم', gentleTouch:'لمسة لطيفة',
+        soundStudio:'صوت المنبه', play:'تشغيل', stop:'إيقاف', uploadMp3:'رفع ملف MP3', noMp3:'لم يتم اختيار ملف', remove:'حذف',
+        sndOpts:{ sunrise:"مدمج: رنين الشروق", bell:"مدمج: جرس الصباح", pulse:"مدمج: نبضة هادئة", rain:"مدمج: مطر هادئ", zen:"مدمج: وعاء زن", breeze:"مدمج: نسيم الغابة", harp:"مدمج: قيثارة", warmth:"مدمج: دفء عميق", digital:"مدمج: منبه رقمي", custom:"MP3 مخصص" },
+        sleepGoal:'هدف النوم', goals:[['منتظم','22:30 – 06:00'],['مبكر','21:45 – 05:15'],['دون سهر','23:00 – 06:30'],['استعادة','22:00 – 06:00']],
+        mealTitle:'فاصل بعد الأكل (2-3 س)', mealBtn:'انتهيت من الأكل', mealOff:'متوقف', mealOn:'نشط', mealDone:'جاهز للنوم',
+        reset:'إعادة', reminders:'تذكيرات العادات',
+        habits:[['حمام دافئ','قبل النوم 1-2 س'],['إيقاف الرياضة','قبل النوم 2-3 س'],['تقليل الشاشات','قبل النوم 30 د']],
+        posture:'وضعية النوم', postures:["الجانب الأيسر","على الظهر","الجانب الأيمن","على البطن"],
+        napTitle:'قيلولة سريعة', noSnooze:'دون غفوة', start:'ابدأ', pause:'إيقاف مؤقت', ready:'جاهز', running:'جارٍ', done:'انتهى',
+        score:'النقاط', avg:'المتوسط', noSnoozeDays:'دون غفوة', weeklyTrend:'اتجاه 7 أيام', logHours:'ساعات النوم', saveLog:'حفظ',
+        days:['إث','ث','أر','خ','ج','س','أح'], nextAlarm:'المنبه القادم:', snoozeNow:'غفوة', stopNow:'إيقاف',
+        errReq:'أكمل جميع الحقول.', toastSaved:'تم الحفظ', toastMp3:'الملف جاهز', chartLabel:'ساعات النوم'
+      },
+      ja: {
+        snoozeStages:"スヌーズ段階", stageLbl:"段階", s1:"音のみ", s2:"音＋タッチ", s3:"音＋タッチ＋ミスト", stSound:"音", stTouch:"タッチ", stSpray:"ミスト", maxReached:"最終段階",
+        bathTitle:"入浴後の間隔(1〜2時間)", bathBtn:"入浴を終えた", radarNote:"mmWaveセンサーが毛布越しに寝姿勢を検知", blanketOn:"毛布あり", posGood:"良い寝姿勢", posBad:"姿勢を直してください", stepsTitle:"良質な睡眠ステップ", steps:["食後2〜3時間は横にならない","就寝1〜2時間前に温浴","激しい運動は2〜3時間前に終了","画面を減らし照明を落とす","寝姿勢チェック（正しい）","アラームとスヌーズを設定"], notifNow:"今", notifGood:"正しい寝姿勢です。おやすみなさい！", notifBad:"申し訳ありません、寝姿勢が正しくありません", cueGood:"正しい", cueBad:"正しくない", repeatLbl:"繰り返し曜日", fullday:"毎日", noneDays:"なし", myAlarms:"アラーム一覧", multiHint:"曜日別や同じ日に複数回など自由にアラームを追加できます", addAlarm:"アラーム追加", labelPh:"ラベル（例：授業）", emptyAlarms:"保存されたアラームはありません。", dir:'ltr', tabAlarm:'アラーム＆音', tabHabits:'習慣', tabNap:'仮眠', tabLog:'記録',
+        signIn:'ログイン', signUp:'登録', logout:'ログアウト', profile:'プロフィール', save:'保存', next:'次へ', back:'戻る', or:'または',
+        fullname:'氏名', age:'年齢', status:'区分', email:'メール', username:'ユーザー名', password:'パスワード', userOrEmail:'ユーザー名/メール',
+        google:'Googleでログイン', haveAcct:'アカウントあり？', newUser:'新規ですか？', finishSignUp:'登録して開始',
+        signupTitle:'アカウント作成', step1:'ステップ1/2 — 基本情報', step2:'ステップ2/2 — 認証情報', loginTitle:'ログイン', loginSub:'ユーザー名とパスワード',
+        completeProfileMsg:'年齢と区分を入力してください。', localAcct:'CircaTech アカウント', googleAcct:'Google アカウント',
+        statuses:['大学生','会社員','シフト勤務','学生','フリーランス','その他'], selectOpt:'選択',
+        testAlarm:'テスト鳴動', online:'オンライン', offline:'オフライン(RTC)', alarmSettings:'アラーム設定', wakeTime:'起床時刻',
+        snoozeLimit:'スヌーズ上限', snoozeOpts:['なし','1回(10分)','2回(10分)','3回(10分)'],
+        sunriseLight:'サンライズ光', fineMist:'微細ミスト', gentleTouch:'タッチ機能',
+        soundStudio:'アラーム音', play:'再生', stop:'停止', uploadMp3:'MP3をアップロード', noMp3:'未選択', remove:'削除',
+        sndOpts:{ sunrise:"内蔵: サンライズ", bell:"内蔵: 朝のベル", pulse:"内蔵: パルス音", rain:"内蔵: 雨音", zen:"内蔵: ゼンボウル", breeze:"内蔵: 森の風", harp:"内蔵: ハープ", warmth:"内蔵: ウォーム", digital:"内蔵: デジタル", custom:"カスタムMP3" },
+        sleepGoal:'睡眠目標', goals:[['規則的','22:30 – 06:00'],['早起き','21:45 – 05:15'],['夜更かし防止','23:00 – 06:30'],['回復','22:00 – 06:00']],
+        mealTitle:'食後タイマー(2-3時間)', mealBtn:'食べ終わった', mealOff:'停止中', mealOn:'計測中', mealDone:'就寝OK',
+        reset:'リセット', reminders:'習慣リマインダー',
+        habits:[['温浴','就寝1〜2時間前'],['運動終了','就寝2〜3時間前'],['画面を控える','就寝30分前']],
+        posture:'寝姿勢', postures:["左向き","仰向け","右向き","うつ伏せ"],
+        napTitle:'クイック仮眠', noSnooze:'スヌーズなし', start:'開始', pause:'一時停止', ready:'準備', running:'実行中', done:'完了',
+        score:'スコア', avg:'平均', noSnoozeDays:'スヌーズ無', weeklyTrend:'7日間の推移', logHours:'睡眠時間', saveLog:'記録',
+        days:['月','火','水','木','金','土','日'], nextAlarm:'次のアラーム:', snoozeNow:'スヌーズ', stopNow:'停止',
+        errReq:'すべて入力してください。', toastSaved:'保存しました', toastMp3:'MP3準備完了', chartLabel:'睡眠時間'
+      },
+      ko: {
+        snoozeStages:"스누즈 단계", stageLbl:"단계", s1:"소리", s2:"소리 + 터치", s3:"소리 + 터치 + 분사", stSound:"소리", stTouch:"터치", stSpray:"분사", maxReached:"최종 단계",
+        bathTitle:"샤워 후 간격(1-2시간)", bathBtn:"샤워 완료", radarNote:"mmWave 센서가 이불 너머 수면 자세 감지", blanketOn:"이불 덮음", posGood:"좋은 자세", posBad:"자세를 조정하세요", stepsTitle:"숙면 체크리스트", steps:["식사 후 2~3시간 대기","취침 1~2시간 전 따뜻한 샤워","격한 운동 2~3시간 전 종료","화면 줄이고 조명 낮추기","자세 확인 (올바름)","알람 및 스누즈 설정"], notifNow:"방금", notifGood:"수면 자세가 올바릅니다. 편안한 밤 되세요!", notifBad:"죄송합니다. 수면 자세가 아직 올바르지 않습니다", cueGood:"올바름", cueBad:"올바르지 않음", repeatLbl:"반복 요일", fullday:"매일", noneDays:"없음", myAlarms:"내 알람 목록", multiHint:"요일별 또는 같은 날 여러 번 자유롭게 알람을 추가하세요", addAlarm:"알람 추가", labelPh:"라벨 (예: 수업)", emptyAlarms:"저장된 알람이 없습니다.", dir:'ltr', tabAlarm:'알람 & 소리', tabHabits:'습관', tabNap:'파워 냅', tabLog:'기록',
+        signIn:'로그인', signUp:'가입', logout:'로그아웃', profile:'프로필', save:'저장', next:'다음', back:'이전', or:'또는',
+        fullname:'이름', age:'나이', status:'구분', email:'이메일', username:'아이디', password:'비밀번호', userOrEmail:'아이디/이메일',
+        google:'Google로 로그인', haveAcct:'계정이 있나요?', newUser:'처음인가요?', finishSignUp:'가입 및 시작',
+        signupTitle:'회원가입', step1:'1/2단계 — 기본정보', step2:'2/2단계 — 계정', loginTitle:'로그인', loginSub:'아이디와 비밀번호',
+        completeProfileMsg:'나이와 구분을 입력해 주세요.', localAcct:'CircaTech 계정', googleAcct:'Google 계정',
+        statuses:['대학생','직장인','교대근무','학생','프리랜서','기타'], selectOpt:'선택',
+        testAlarm:'알람 테스트', online:'온라인', offline:'오프라인(RTC)', alarmSettings:'알람 설정', wakeTime:'기상 시간',
+        snoozeLimit:'스누즈 제한', snoozeOpts:['없음','1회(10분)','2회(10분)','3회(10분)'],
+        sunriseLight:'선라이즈 빛', fineMist:'미세 미스트', gentleTouch:'부드러운 터치',
+        soundStudio:'알람 사운드', play:'재생', stop:'정지', uploadMp3:'MP3 업로드', noMp3:'선택된 파일 없음', remove:'삭제',
+        sndOpts:{ sunrise:"기본: 선라이즈", bell:"기본: 모닝 벨", pulse:"기본: 소프트 펄스", rain:"기본: 빗소리", zen:"기본: 젠 볼", breeze:"기본: 숲 바람", harp:"기본: 하프", warmth:"기본: 웜톤", digital:"기본: 디지털", custom:"커스텀 MP3" },
+        sleepGoal:'수면 목표', goals:[['규칙적','22:30 – 06:00'],['아침형','21:45 – 05:15'],['야근 방지','23:00 – 06:30'],['회복','22:00 – 06:00']],
+        mealTitle:'식후 간격(2-3시간)', mealBtn:'식사 완료', mealOff:'대기', mealOn:'진행 중', mealDone:'취침 가능',
+        reset:'초기화', reminders:'습관 알림',
+        habits:[['따뜻한 샤워','취침 1~2시간 전'],['격한 운동 종료','취침 2~3시간 전'],['화면 줄이기','취침 30분 전']],
+        posture:'수면 자세', postures:["왼쪽","바로 눕기","오른쪽","엎드리기"],
+        napTitle:'파워 냅', noSnooze:'스누즈 없음', start:'시작', pause:'일시정지', ready:'준비', running:'진행 중', done:'완료',
+        score:'점수', avg:'평균', noSnoozeDays:'무스누즈', weeklyTrend:'7일 추세', logHours:'수면 시간', saveLog:'기록',
+        days:['월','화','수','목','금','토','일'], nextAlarm:'다음 알람:', snoozeNow:'스누즈', stopNow:'정지',
+        errReq:'모든 항목을 입력하세요.', toastSaved:'저장됨', toastMp3:'MP3 준비됨', chartLabel:'수면 시간'
+      },
+      zh: {
+        snoozeStages:"贪睡阶段", stageLbl:"阶段", s1:"仅声音", s2:"声音+轻触", s3:"声音+轻触+喷雾", stSound:"声音", stTouch:"轻触", stSpray:"喷雾", maxReached:"最终阶段",
+        bathTitle:"洗澡后间隔(1–2小时)", bathBtn:"刚洗完澡", radarNote:"mmWave传感器可穿透被子识别睡姿", blanketOn:"盖被检测", posGood:"睡姿良好", posBad:"睡姿不佳，请调整", stepsTitle:"优质睡眠步骤", steps:["饭后2–3小时再躺下","睡前1–2小时温水澡","睡前2–3小时停止剧烈运动","减少屏幕并调暗灯光","检查睡姿（已正确）","设置闹钟与贪睡上限"], notifNow:"刚刚", notifGood:"您的睡姿已正确，祝您安睡！", notifBad:"抱歉，您的睡姿尚不正确", cueGood:"已正确", cueBad:"未正确", repeatLbl:"重复日期", fullday:"每天", noneDays:"无", myAlarms:"我的闹钟列表", multiHint:"可为不同日期或同一天添加多个闹钟", addAlarm:"添加闹钟", labelPh:"标签（如：上课）", emptyAlarms:"暂无已保存的闹钟。", dir:'ltr', tabAlarm:'闹钟与声音', tabHabits:'习惯', tabNap:'小睡', tabLog:'记录',
+        signIn:'登录', signUp:'注册', logout:'退出', profile:'资料', save:'保存', next:'下一步', back:'返回', or:'或',
+        fullname:'姓名', age:'年龄', status:'身份', email:'邮箱', username:'用户名', password:'密码', userOrEmail:'用户名/邮箱',
+        google:'使用 Google 登录', haveAcct:'已有账号？', newUser:'新用户？', finishSignUp:'注册并进入',
+        signupTitle:'创建账号', step1:'第1/2步 — 个人信息', step2:'第2/2步 — 账号', loginTitle:'登录', loginSub:'用户名/邮箱与密码',
+        completeProfileMsg:'请完善年龄与身份。', localAcct:'CircaTech 账号', googleAcct:'Google 账号',
+        statuses:['大学生','上班族','倒班人员','中学生','自由职业','其他'], selectOpt:'选择',
+        testAlarm:'测试闹钟', online:'在线 (Wi-Fi)', offline:'离线 (RTC)', alarmSettings:'闹钟设置', wakeTime:'起床时间',
+        snoozeLimit:'贪睡限制', snoozeOpts:['无贪睡','1次(10分)','2次(10分)','3次(10分)'],
+        sunriseLight:'日出灯光', fineMist:'细腻喷雾', gentleTouch:'轻触唤醒',
+        soundStudio:'闹钟铃声', play:'播放', stop:'停止', uploadMp3:'上传 MP3', noMp3:'未选择文件', remove:'删除',
+        sndOpts:{ sunrise:"内置: 日出钟声", bell:"内置: 晨铃", pulse:"内置: 轻脉冲", rain:"内置: 雨声", zen:"内置: 颂钵", breeze:"内置: 林风", harp:"内置: 竖琴", warmth:"内置: 暖音", digital:"内置: 数字蜂鸣", custom:"自定义 MP3" },
+        sleepGoal:'睡眠目标', goals:[['规律','22:30 – 06:00'],['早起','21:45 – 05:15'],['少熬夜','23:00 – 06:30'],['恢复','22:00 – 06:00']],
+        mealTitle:'饭后间隔(2–3小时)', mealBtn:'刚吃完饭', mealOff:'未启动', mealOn:'计时中', mealDone:'可入睡',
+        reset:'重置', reminders:'习惯提醒',
+        habits:[['温水澡','睡前1–2小时'],['停止运动','睡前2–3小时'],['减少看屏','睡前30分钟']],
+        posture:'睡姿', postures:["左侧卧","仰卧","右侧卧","俯卧"],
+        napTitle:'快速小睡', noSnooze:'无贪睡', start:'开始', pause:'暂停', ready:'就绪', running:'进行中', done:'完成',
+        score:'评分', avg:'平均', noSnoozeDays:'无贪睡', weeklyTrend:'7日趋势', logHours:'睡眠时长', saveLog:'保存',
+        days:['一','二','三','四','五','六','日'], nextAlarm:'下次闹钟:', snoozeNow:'贪睡', stopNow:'停止',
+        errReq:'请填写所有字段。', toastSaved:'已保存', toastMp3:'MP3 已就绪', chartLabel:'睡眠小时'
+      },
+      fr: {
+        snoozeStages:"Étapes Snooze", stageLbl:"Étape", s1:"Son", s2:"Son + Toucher", s3:"Son + Toucher + Brume", stSound:"Son", stTouch:"Toucher", stSpray:"Brume", maxReached:"Étape finale",
+        bathTitle:"Pause après douche (1–2h)", bathBtn:"Douche finie", radarNote:"Le capteur mmWave détecte à travers la couverture", blanketOn:"Avec couette", posGood:"Bonne posture", posBad:"Mauvaise posture — ajuster", stepsTitle:"Étapes bon sommeil", steps:["Attendre 2–3h après manger","Douche chaude 1–2h avant","Stop sport intense","Réduire écrans et lumière","Vérifier posture (correct)","Régler alarme & snooze"], notifNow:"À l’instant", notifGood:"Votre posture est correcte, bonne nuit !", notifBad:"Désolé, votre posture n’est pas encore correcte", cueGood:"correct", cueBad:"incorrect", repeatLbl:"Répéter", fullday:"Tous les jours", noneDays:"Aucun", myAlarms:"Mes alarmes", multiHint:"Ajoutez plusieurs alarmes par jour ou plusieurs fois le même jour", addAlarm:"Ajouter", labelPh:"Nom (ex. Cours)", emptyAlarms:"Aucune alarme.", dir:'ltr', tabAlarm:'Alarme & Son', tabHabits:'Habitudes', tabNap:'Sieste', tabLog:'Suivi',
+        signIn:'Connexion', signUp:'Inscription', logout:'Déconnexion', profile:'Profil', save:'Enregistrer', next:'Suivant', back:'Retour', or:'ou',
+        fullname:'Nom complet', age:'Âge', status:'Statut', email:'Email', username:'Identifiant', password:'Mot de passe', userOrEmail:'Identifiant / Email',
+        google:'Continuer avec Google', haveAcct:'Déjà un compte ?', newUser:'Nouveau ?', finishSignUp:'Créer et entrer',
+        signupTitle:'Créer un compte', step1:'Étape 1/2 — Profil', step2:'Étape 2/2 — Accès', loginTitle:'Connexion', loginSub:'Identifiant et mot de passe',
+        completeProfileMsg:'Complétez âge et statut.', localAcct:'Compte CircaTech', googleAcct:'Compte Google',
+        statuses:['Étudiant','Salarié','Travailleur posté','Élève','Indépendant','Autre'], selectOpt:'Choisir',
+        testAlarm:'Tester', online:'En ligne', offline:'Hors ligne (RTC)', alarmSettings:'Réglages alarme', wakeTime:'Réveil',
+        snoozeLimit:'Limite snooze', snoozeOpts:['Sans snooze','1× (10 min)','2× (10 min)','3× (10 min)'],
+        sunriseLight:'Lumière aube', fineMist:'Brume fine', gentleTouch:'Toucher doux',
+        soundStudio:'Son d’alarme', play:'Lire', stop:'Stop', uploadMp3:'Importer MP3', noMp3:'Aucun MP3', remove:'Retirer',
+        sndOpts:{ sunrise:"Défaut : Sunrise", bell:"Défaut : Cloche", pulse:"Défaut : Pulse", rain:"Défaut : Pluie", zen:"Défaut : Zen", breeze:"Défaut : Brise", harp:"Défaut : Harpe", warmth:"Défaut : Chaleur", digital:"Défaut : Digital", custom:"MP3 perso" },
+        sleepGoal:'Objectif', goals:[['Régulier','22:30 – 06:00'],['Lève-tôt','21:45 – 05:15'],['Tôt','23:00 – 06:30'],['Récup','22:00 – 06:00']],
+        mealTitle:'Pause repas (2–3h)', mealBtn:'Repas fini', mealOff:'Inactif', mealOn:'En cours', mealDone:'Prêt',
+        reset:'Reset', reminders:'Rappels',
+        habits:[['Douche chaude','1–2h avant'],['Stop sport','2–3h avant'],['Moins d’écran','30 min avant']],
+        posture:'Posture', postures:["Côté gauche","Sur le dos","Côté droit","Sur le ventre"],
+        napTitle:'Sieste rapide', noSnooze:'Sans snooze', start:'Démarrer', pause:'Pause', ready:'PRÊT', running:'EN COURS', done:'FINI',
+        score:'Score', avg:'Moyenne', noSnoozeDays:'Sans snooze', weeklyTrend:'Tendance 7j', logHours:'Heures', saveLog:'Ajouter',
+        days:['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'], nextAlarm:'Prochaine alarme :', snoozeNow:'Snooze', stopNow:'Stop',
+        errReq:'Remplissez tous les champs.', toastSaved:'Enregistré', toastMp3:'MP3 prêt', chartLabel:'Heures'
+      },
+      pt: {
+        snoozeStages:"Etapas Soneca", stageLbl:"Etapa", s1:"Som", s2:"Som + Toque", s3:"Som + Toque + Névoa", stSound:"Som", stTouch:"Toque", stSpray:"Névoa", maxReached:"Etapa final",
+        bathTitle:"Após banho (1–2h)", bathBtn:"Tomei banho", radarNote:"Sensor mmWave detecta através do cobertor", blanketOn:"Com cobertor", posGood:"Boa postura", posBad:"Postura ruim — ajuste", stepsTitle:"Passos para dormir bem", steps:["Esperar 2–3h após comer","Banho morno 1–2h antes","Parar treino intenso","Reduzir telas e luz","Checar postura (correto)","Definir alarme e soneca"], notifNow:"Agora", notifGood:"Sua postura está correta, tenha um bom descanso!", notifBad:"Desculpe, sua postura ainda não está correta", cueGood:"correto", cueBad:"incorreto", repeatLbl:"Repetir dias", fullday:"Todos os dias", noneDays:"Nenhum", myAlarms:"Meus alarmes", multiHint:"Adicione vários alarmes por dia ou mais de uma vez no mesmo dia", addAlarm:"Adicionar", labelPh:"Nome (ex. Aula)", emptyAlarms:"Nenhum alarme.", dir:'ltr', tabAlarm:'Alarme & Som', tabHabits:'Hábitos', tabNap:'Soneca', tabLog:'Registro',
+        signIn:'Entrar', signUp:'Cadastrar', logout:'Sair', profile:'Perfil', save:'Salvar', next:'Próximo', back:'Voltar', or:'ou',
+        fullname:'Nome completo', age:'Idade', status:'Categoria', email:'E-mail', username:'Usuário', password:'Senha', userOrEmail:'Usuário / E-mail',
+        google:'Entrar com Google', haveAcct:'Já tem conta?', newUser:'Novo?', finishSignUp:'Criar e entrar',
+        signupTitle:'Criar conta', step1:'Passo 1/2 — Dados', step2:'Passo 2/2 — Acesso', loginTitle:'Entrar', loginSub:'Usuário e senha',
+        completeProfileMsg:'Complete idade e categoria.', localAcct:'Conta CircaTech', googleAcct:'Conta Google',
+        statuses:['Universitário','Trabalhador','Turnos','Estudante','Freelancer','Outro'], selectOpt:'Escolher',
+        testAlarm:'Testar', online:'Online', offline:'Offline (RTC)', alarmSettings:'Alarme', wakeTime:'Acordar',
+        snoozeLimit:'Limite soneca', snoozeOpts:['Sem soneca','1× (10 min)','2× (10 min)','3× (10 min)'],
+        sunriseLight:'Luz amanhecer', fineMist:'Névoa fina', gentleTouch:'Toque suave',
+        soundStudio:'Som do alarme', play:'Tocar', stop:'Parar', uploadMp3:'Enviar MP3', noMp3:'Nenhum MP3', remove:'Remover',
+        sndOpts:{ sunrise:"Padrão: Sunrise", bell:"Padrão: Sino", pulse:"Padrão: Pulse", rain:"Padrão: Chuva", zen:"Padrão: Zen", breeze:"Padrão: Brisa", harp:"Padrão: Harpa", warmth:"Padrão: Calor", digital:"Padrão: Digital", custom:"MP3 próprio" },
+        sleepGoal:'Meta de sono', goals:[['Consistente','22:30 – 06:00'],['Cedo','21:45 – 05:15'],['Sem atraso','23:00 – 06:30'],['Recuperar','22:00 – 06:00']],
+        mealTitle:'Pós-refeição (2–3h)', mealBtn:'Comi agora', mealOff:'Inativo', mealOn:'Ativo', mealDone:'Pronto',
+        reset:'Resetar', reminders:'Lembretes',
+        habits:[['Banho morno','1–2h antes'],['Parar treino','2–3h antes'],['Menos tela','30 min antes']],
+        posture:'Postura', postures:["Esquerdo","Costas","Direito","Bruços"],
+        napTitle:'Soneca rápida', noSnooze:'Sem soneca', start:'Iniciar', pause:'Pausar', ready:'PRONTO', running:'ATIVO', done:'FIM',
+        score:'Pontos', avg:'Média', noSnoozeDays:'Sem soneca', weeklyTrend:'Últimos 7 dias', logHours:'Horas', saveLog:'Salvar',
+        days:['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'], nextAlarm:'Próximo alarme:', snoozeNow:'Soneca', stopNow:'Parar',
+        errReq:'Preencha tudo.', toastSaved:'Salvo', toastMp3:'MP3 pronto', chartLabel:'Horas'
+      },
+      es: {
+        snoozeStages:"Etapas Snooze", stageLbl:"Etapa", s1:"Sonido", s2:"Sonido + Toque", s3:"Sonido + Toque + Bruma", stSound:"Sonido", stTouch:"Toque", stSpray:"Bruma", maxReached:"Etapa final",
+        bathTitle:"Tras ducha (1–2h)", bathBtn:"Ya me duché", radarNote:"Sensor mmWave detecta bajo la manta", blanketOn:"Con manta", posGood:"Buena postura", posBad:"Mala postura — ajusta", stepsTitle:"Pasos para dormir bien", steps:["Esperar 2–3h tras comer","Ducha tibia 1–2h antes","Parar ejercicio intenso","Bajar brillo y pantallas","Revisar postura (correcto)","Ajustar alarma y snooze"], notifNow:"Ahora", notifGood:"Tu postura es correcta, ¡que descanses bien!", notifBad:"Lo sentimos, tu postura aún no es correcta", cueGood:"correcto", cueBad:"incorrecto", repeatLbl:"Repetir días", fullday:"Todos los días", noneDays:"Ninguno", myAlarms:"Mis alarmas", multiHint:"Agrega varias alarmas por día o más de una vez el mismo día", addAlarm:"Agregar", labelPh:"Nombre (ej. Clase)", emptyAlarms:"No hay alarmas.", dir:'ltr', tabAlarm:'Alarma & Sonido', tabHabits:'Hábitos', tabNap:'Siesta', tabLog:'Registro',
+        signIn:'Entrar', signUp:'Registro', logout:'Salir', profile:'Perfil', save:'Guardar', next:'Siguiente', back:'Atrás', or:'o',
+        fullname:'Nombre completo', age:'Edad', status:'Categoría', email:'Correo', username:'Usuario', password:'Contraseña', userOrEmail:'Usuario / Correo',
+        google:'Entrar con Google', haveAcct:'¿Tienes cuenta?', newUser:'¿Nuevo?', finishSignUp:'Crear y entrar',
+        signupTitle:'Crear cuenta', step1:'Paso 1/2 — Datos', step2:'Paso 2/2 — Acceso', loginTitle:'Iniciar sesión', loginSub:'Usuario y contraseña',
+        completeProfileMsg:'Completa edad y categoría.', localAcct:'Cuenta CircaTech', googleAcct:'Cuenta Google',
+        statuses:['Universitario','Trabajador','Turnos','Estudiante','Autónomo','Otro'], selectOpt:'Elegir',
+        testAlarm:'Probar', online:'En línea', offline:'Sin Wi-Fi (RTC)', alarmSettings:'Alarma', wakeTime:'Despertar',
+        snoozeLimit:'Límite snooze', snoozeOpts:['Sin snooze','1× (10 min)','2× (10 min)','3× (10 min)'],
+        sunriseLight:'Luz amanecer', fineMist:'Bruma fina', gentleTouch:'Toque suave',
+        soundStudio:'Sonido', play:'Reproducir', stop:'Parar', uploadMp3:'Subir MP3', noMp3:'Sin MP3', remove:'Quitar',
+        sndOpts:{ sunrise:"Base: Sunrise", bell:"Base: Campana", pulse:"Base: Pulso", rain:"Base: Lluvia", zen:"Base: Zen", breeze:"Base: Brisa", harp:"Base: Arpa", warmth:"Base: Calidez", digital:"Base: Digital", custom:"MP3 propio" },
+        sleepGoal:'Meta de sueño', goals:[['Constante','22:30 – 06:00'],['Madrugador','21:45 – 05:15'],['Temprano','23:00 – 06:30'],['Energía','22:00 – 06:00']],
+        mealTitle:'Tras comer (2–3h)', mealBtn:'Ya comí', mealOff:'Inactivo', mealOn:'Activo', mealDone:'Listo',
+        reset:'Reiniciar', reminders:'Recordatorios',
+        habits:[['Ducha tibia','1–2h antes'],['Fin ejercicio','2–3h antes'],['Menos pantalla','30 min antes']],
+        posture:'Postura', postures:["Izquierda","Boca arriba","Derecha","Boca abajo"],
+        napTitle:'Siesta rápida', noSnooze:'Sin snooze', start:'Iniciar', pause:'Pausar', ready:'LISTO', running:'ACTIVO', done:'FIN',
+        score:'Puntos', avg:'Promedio', noSnoozeDays:'Sin snooze', weeklyTrend:'7 días', logHours:'Horas', saveLog:'Guardar',
+        days:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'], nextAlarm:'Próxima alarma:', snoozeNow:'Snooze', stopNow:'Parar',
+        errReq:'Completa todo.', toastSaved:'Guardado', toastMp3:'MP3 listo', chartLabel:'Horas'
+      },
+      de: {
+        snoozeStages:"Schlummerstufen", stageLbl:"Stufe", s1:"Ton", s2:"Ton + Berührung", s3:"Ton + Berührung + Nebel", stSound:"Ton", stTouch:"Berührung", stSpray:"Nebel", maxReached:"Letzte Stufe",
+        bathTitle:"Nach dem Duschen (1–2h)", bathBtn:"Gerade geduscht", radarNote:"mmWave-Sensor erkennt Position durch die Decke", blanketOn:"Mit Decke", posGood:"Gute Position", posBad:"Bitte Position korrigieren", stepsTitle:"Schlaf-Checkliste", steps:["2–3 Std. nach Essen warten","1–2 Std. vorher warm duschen","Intensiven Sport beenden","Displays reduzieren","Position prüfen (korrekt)","Wecker & Limit setzen"], notifNow:"Jetzt", notifGood:"Deine Schlafposition ist korrekt, schlaf gut!", notifBad:"Entschuldigung, deine Schlafposition stimmt noch nicht", cueGood:"korrekt", cueBad:"noch falsch", repeatLbl:"Wiederholen", fullday:"Täglich", noneDays:"Keine", myAlarms:"Meine Wecker", multiHint:"Mehrere Wecker für verschiedene Tage oder denselben Tag hinzufügen", addAlarm:"Hinzufügen", labelPh:"Name (z.B. Kurs)", emptyAlarms:"Keine Wecker.", dir:'ltr', tabAlarm:'Wecker & Ton', tabHabits:'Gewohnheiten', tabNap:'Kurzschlaf', tabLog:'Verlauf',
+        signIn:'Anmelden', signUp:'Registrieren', logout:'Abmelden', profile:'Profil', save:'Speichern', next:'Weiter', back:'Zurück', or:'oder',
+        fullname:'Vollständiger Name', age:'Alter', status:'Kategorie', email:'E-Mail', username:'Benutzername', password:'Passwort', userOrEmail:'Name / E-Mail',
+        google:'Mit Google anmelden', haveAcct:'Schon ein Konto?', newUser:'Neu hier?', finishSignUp:'Erstellen',
+        signupTitle:'Konto erstellen', step1:'Schritt 1/2 — Daten', step2:'Schritt 2/2 — Zugang', loginTitle:'Anmelden', loginSub:'Name & Passwort',
+        completeProfileMsg:'Alter & Kategorie ergänzen.', localAcct:'CircaTech-Konto', googleAcct:'Google-Konto',
+        statuses:['Student','Arbeitnehmer','Schicht','Schüler','Freelancer','Sonstiges'], selectOpt:'Wählen',
+        testAlarm:'Testen', online:'Online', offline:'Offline (RTC)', alarmSettings:'Wecker', wakeTime:'Weckzeit',
+        snoozeLimit:'Schlummerlimit', snoozeOpts:['Ohne','1× (10 Min.)','2× (10 Min.)','3× (10 Min.)'],
+        sunriseLight:'Licht', fineMist:'Sprühnebel', gentleTouch:'Berührung',
+        soundStudio:'Weckton', play:'Abspielen', stop:'Stopp', uploadMp3:'MP3 hochladen', noMp3:'Keine MP3', remove:'Entfernen',
+        sndOpts:{ sunrise:"Standard: Sunrise", bell:"Standard: Glocke", pulse:"Standard: Puls", rain:"Standard: Regen", zen:"Standard: Zen", breeze:"Standard: Brise", harp:"Standard: Harfe", warmth:"Standard: Wärme", digital:"Standard: Digital", custom:"Eigene MP3" },
+        sleepGoal:'Schlafziel', goals:[['Konstant','22:30 – 06:00'],['Früh','21:45 – 05:15'],['Ohne Spät','23:00 – 06:30'],['Erholung','22:00 – 06:00']],
+        mealTitle:'Nach dem Essen (2–3h)', mealBtn:'Gerade gegessen', mealOff:'Inaktiv', mealOn:'Läuft', mealDone:'Bereit',
+        reset:'Reset', reminders:'Erinnerungen',
+        habits:[['Warm duschen','1–2h vorher'],['Sport Ende','2–3h vorher'],['Weniger Display','30 Min. vorher']],
+        posture:'Schlafposition', postures:["Links","Rücken","Rechts","Bauch"],
+        napTitle:'Kurzschlaf', noSnooze:'Kein Schlummern', start:'Start', pause:'Pause', ready:'BEREIT', running:'LÄUFT', done:'FERTIG',
+        score:'Score', avg:'Schnitt', noSnoozeDays:'Ohne Schlummern', weeklyTrend:'7-Tage-Trend', logHours:'Stunden', saveLog:'Speichern',
+        days:['Mo','Di','Mi','Do','Fr','Sa','So'], nextAlarm:'Nächster Wecker:', snoozeNow:'Schlummern', stopNow:'Stopp',
+        errReq:'Alles ausfüllen.', toastSaved:'Gespeichert', toastMp3:'MP3 bereit', chartLabel:'Stunden'
+      }
+    };
+
+    // ==================== STATE ====================
+    const S = {
+      lang: 'id', theme: 'dark', offline: false,
+      alarmTime: '06:30', alarmOn: true, snoozeMax: 1, snoozeUsed: 0, repeatDays: [true,true,true,true,true,true,true], alarms: [{id:1,time:'06:30',label:'Alarm 1',days:[false,true,false,false,false,false,false],on:true},{id:2,time:'03:00',label:'Alarm 2',days:[false,false,true,false,false,false,false],on:true}],
+      sound: 'sunrise', mp3Url: null, mp3Name: '',
+      goalIdx: 0, posIdx: 0, habitsOn: [true, true, true], habitTimes: ['21:00', '19:30', '22:00'],
+      mealSec: 9000, mealState: 'off', mealTimer: null, bathSec: 5400, bathState: 'off', bathTimer: null, stepsDone: [false,false,false,false,false,false], blanketOn: true,
+      napPreset: 15, napSec: 900, napRunning: false, napTimer: null,
+      logs: [6.8, 7.4, 7.2, 7.8, 6.5, 7.9, 7.5], noSnoozeCount: 5,
+      user: null, loggedBefore: false, draft: {}
+    };
+
+    try {
+      S.lang = localStorage.getItem('ct_lang') || 'id';
+      S.theme = localStorage.getItem('ct_theme') || 'dark';
+      S.loggedBefore = localStorage.getItem('ct_lb') === '1';
+      const u = localStorage.getItem('ct_user');
+      if (u) S.user = JSON.parse(u);
+      const al = localStorage.getItem('ct_alarms');
+      if (al) S.alarms = JSON.parse(al);
+    } catch(e){}
+
+    const t = () => L[S.lang] || L.id;
+    const fmtHMS = s => `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor((s%3600)/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+    const fmtMS = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+    
+    let __pushTimer = null;
+    function showPushNotif(msg, isGood) {
+      const wrap = document.getElementById('push-notif');
+      const card = document.getElementById('push-notif-card');
+      document.getElementById('push-time').textContent = t().notifNow || 'Sekarang';
+      document.getElementById('push-msg').textContent = msg;
+      card.style.borderColor = isGood ? 'rgba(52, 211, 153, 0.55)' : 'rgba(244, 63, 94, 0.55)';
+      wrap.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        wrap.classList.remove('-translate-y-4', 'opacity-0');
+      });
+      clearTimeout(__pushTimer);
+      __pushTimer = setTimeout(hidePushNotif, 4200);
+      // Optional native browser/mobile notification when supported & granted
+      try {
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification('CircaTech', { body: msg });
+        }
+      } catch(e) {}
+    }
+    function hidePushNotif() {
+      const wrap = document.getElementById('push-notif');
+      wrap.classList.add('-translate-y-4', 'opacity-0');
+      setTimeout(() => wrap.classList.add('hidden'), 300);
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(() => el.classList.add('hidden'), 2200);
+    }
+
+    // ==================== AUDIO ENGINE ====================
+    let audioCtx = null, loopId = null, noiseSrc = null;
+    function stopAudio() {
+      const el = document.getElementById('mp3-el');
+      if (el) { el.pause(); el.currentTime = 0; }
+      if (loopId) { clearInterval(loopId); loopId = null; }
+      if (noiseSrc) { try { noiseSrc.stop(); } catch(e){} noiseSrc = null; }
+    }
+    function playTone(notes, type, step, dur, vol) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        notes.forEach((f, i) => {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type; o.frequency.setValueAtTime(f, audioCtx.currentTime + i * step);
+          g.gain.setValueAtTime(0.001, audioCtx.currentTime + i * step);
+          g.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + i * step + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * step + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(audioCtx.currentTime + i * step); o.stop(audioCtx.currentTime + i * step + dur + 0.05);
+        });
+      } catch(e){}
+    }
+    
+    // Posture sensor audio cues: "net net net" (bad) & "cekring" (good)
+    function playNetNetNet() {
+      playTone([340, 340, 340], 'sawtooth', 0.19, 0.11, 0.08);
+    }
+    function playCekring() {
+      playTone([1046.5, 1318.5, 1567.98], 'triangle', 0.075, 0.38, 0.13);
+    }
+
+    function playRain() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        let b0=0,b1=0,b2=0;
+        for (let i=0;i<d.length;i++){const w=Math.random()*2-1;b0=0.997*b0+w*0.029;b1=0.985*b1+w*0.032;b2=0.95*b2+w*0.048;d[i]=(b0+b1+b2+w*0.05)*0.3;}
+        const s = audioCtx.createBufferSource(); s.buffer = buf; s.loop = true;
+        const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1000;
+        const g = audioCtx.createGain(); g.gain.value = 0.25;
+        s.connect(f); f.connect(g); g.connect(audioCtx.destination); s.start(); noiseSrc = s;
+      } catch(e){}
+    }
+    function playAudio(loop) {
+      stopAudio();
+      if (S.sound === 'custom' && S.mp3Url) {
+        const el = document.getElementById('mp3-el'); el.src = S.mp3Url; el.loop = Boolean(loop);
+        el.play().catch(()=>{}); return;
+      }
+      const fire = () => {
+        if (S.sound === 'sunrise') playTone([392, 493.88, 587.33, 783.99], 'sine', 0.16, 0.7, 0.13);
+        else if (S.sound === 'bell') playTone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.13, 0.55, 0.1);
+        else if (S.sound === 'pulse') playTone([880, 0.01, 880], 'sine', 0.2, 0.14, 0.12);
+        else if (S.sound === 'rain') playRain();
+        else if (S.sound === 'zen') playTone([196, 293.66, 392], 'sine', 0.22, 1.4, 0.14);
+        else if (S.sound === 'breeze') playTone([329.63, 392, 440, 392], 'sine', 0.28, 0.9, 0.09);
+        else if (S.sound === 'harp') playTone([523.25, 659.25, 783.99, 987.77, 1174.66, 1318.5], 'triangle', 0.08, 0.45, 0.09);
+        else if (S.sound === 'warmth') playTone([220, 277.18, 329.63, 440], 'sine', 0.18, 1.1, 0.13);
+        else if (S.sound === 'digital') playTone([1046.5, 0.01, 1046.5, 0.01, 1046.5, 0.01, 1046.5], 'square', 0.11, 0.08, 0.06);
+      };
+      fire();
+      if (loop && S.sound !== 'rain') loopId = setInterval(fire, 2400);
+    }
+
+    // ==================== CHART ====================
+    let chart = null;
+    function renderChart() {
+      const ctx = document.getElementById('sleepChart');
+      if (!ctx) return;
+      const d = t(), isDark = S.theme === 'dark';
+      if (chart) chart.destroy();
+      chart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: d.days,
+          datasets: [{
+            label: d.chartLabel, data: S.logs,
+            backgroundColor: S.logs.map(v => v >= 7.5 ? (isDark ? '#9E82E6' : '#5B3FA0') : (isDark ? '#544080' : '#A996DB')),
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 10, grid: { color: isDark ? 'rgba(196,181,253,0.1)' : 'rgba(76,29,149,0.1)' }, ticks: { color: isDark ? '#9E94B8' : '#50446F' } },
+            x: { grid: { display: false }, ticks: { color: isDark ? '#F6F4FF' : '#1A1033' } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    // ==================== FULL UNIFORM RENDER ====================
+    function renderAll() {
+      const d = t();
+      document.documentElement.lang = S.lang;
+      document.documentElement.dir = d.dir;
+      document.documentElement.classList.toggle('dark', S.theme === 'dark');
+      const ti = document.getElementById('theme-ico');
+      ti.setAttribute('data-lucide', S.theme === 'dark' ? 'sun' : 'moon');
+
+      document.querySelectorAll('[data-k]').forEach(el => {
+        const k = el.dataset.k;
+        if (d[k]) el.textContent = d[k];
+      });
+
+      // Selects
+      const snoozeSel = document.getElementById('inp-snooze');
+      snoozeSel.innerHTML = d.snoozeOpts.map((o, i) => `<option value="${i}" ${i===S.snoozeMax?'selected':''}>${o}</option>`).join('');
+
+      const sndSel = document.getElementById('sel-sound');
+      sndSel.innerHTML = ['sunrise','bell','pulse','rain','zen','breeze','harp','warmth','digital','custom'].map(k => {
+        const dis = (k === 'custom' && !S.mp3Url) ? 'disabled' : '';
+        const lbl = (k === 'custom' && S.mp3Name) ? `${d.sndOpts.custom}: ${S.mp3Name}` : d.sndOpts[k];
+        return `<option value="${k}" ${S.sound===k?'selected':''} ${dis}>${lbl}</option>`;
+      }).join('');
+      document.getElementById('active-sound-pill').textContent = S.sound === 'custom' && S.mp3Name ? S.mp3Name : d.sndOpts[S.sound];
+      document.getElementById('mp3-name').textContent = S.mp3Name || d.noMp3;
+      document.getElementById('btn-del-mp3').classList.toggle('hidden', !S.mp3Url);
+
+      // Status selects (Signup & Profile)
+      const suSt = document.getElementById('su-status');
+      suSt.innerHTML = d.statuses.map((s, i) => `<option value="${i}">${s}</option>`).join('');
+      const pfSt = document.getElementById('pf-status');
+      pfSt.innerHTML = `<option value="">-- ${d.selectOpt} --</option>` + d.statuses.map((s, i) => `<option value="${i}" ${S.user && String(S.user.statusIdx)===String(i)?'selected':''}>${s}</option>`).join('');
+
+      // Offline button
+      document.getElementById('off-txt').textContent = S.offline ? d.offline : d.online;
+      document.getElementById('off-dot').className = `w-2 h-2 rounded-full ${S.offline ? 'bg-amber-400' : 'bg-emerald-400'}`;
+
+      // Goals
+      document.getElementById('goal-sched').textContent = d.goals[S.goalIdx][1];
+      document.getElementById('goal-grid').innerHTML = d.goals.map((g, i) => `
+        <button data-g="${i}" type="button" class="goal-item p-3 rounded-2xl text-start text-xs ${i===S.goalIdx?'btn-primary':'app-subcard'}">
+          <div class="font-semibold">${g[0]}</div>
+          <div class="font-mono text-[10px] opacity-80 mt-0.5">${g[1]}</div>
+        </button>`).join('');
+      document.querySelectorAll('.goal-item').forEach(b => b.addEventListener('click', () => { S.goalIdx = Number(b.dataset.g); renderAll(); }));
+
+      // Habits
+      document.getElementById('habit-list').innerHTML = d.habits.map((h, i) => `
+        <div class="app-subcard rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <div><div class="text-xs font-semibold">${h[0]}</div><div class="text-[11px] text-muted">${h[1]}</div></div>
+          <div class="flex items-center gap-3">
+            <input data-ht="${i}" type="time" value="${S.habitTimes[i]}" class="ht-inp app-input rounded-lg px-2 py-1 text-xs font-mono" />
+            <input data-hc="${i}" type="checkbox" ${S.habitsOn[i]?'checked':''} class="hc-inp w-4 h-4 accent-[#7C3AED]" />
+          </div>
+        </div>`).join('');
+      document.querySelectorAll('.ht-inp').forEach(el => el.addEventListener('change', () => S.habitTimes[Number(el.dataset.ht)] = el.value));
+      document.querySelectorAll('.hc-inp').forEach(el => el.addEventListener('change', () => S.habitsOn[Number(el.dataset.hc)] = el.checked));
+
+      // Posture (mmWave through-blanket simulation: index 0 & 1 = GOOD -> "cekring", index 2 & 3 = BAD -> "net net net")
+      const isGoodPos = S.posIdx === 0 || S.posIdx === 1;
+      document.getElementById('pos-grid').innerHTML = d.postures.map((p, i) => `
+        <button data-p="${i}" type="button" class="pos-item px-3 py-2.5 rounded-xl text-xs font-medium ${i===S.posIdx?'btn-primary':'app-subcard'}">${p}</button>`).join('');
+      document.getElementById('posture-msg').textContent = isGoodPos ? `✓ ${d.posGood}` : `⚠ ${d.posBad}`;
+      const pCue = document.getElementById('posture-cue');
+      pCue.textContent = isGoodPos ? d.cueGood : d.cueBad;
+      pCue.className = isGoodPos
+        ? 'font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/35'
+        : 'font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/35';
+      document.querySelectorAll('.pos-item').forEach(b => b.addEventListener('click', () => {
+        S.posIdx = Number(b.dataset.p);
+        renderAll();
+        if (S.posIdx === 0 || S.posIdx === 1) { playCekring(); showPushNotif(d.notifGood, true); }
+        else { playNetNetNet(); showPushNotif(d.notifBad, false); }
+      }));
+
+      // Bath countdown badge
+      const bb = document.getElementById('bath-badge');
+      if (bb) bb.textContent = S.bathState === 'on' ? d.mealOn : (S.bathState === 'done' ? d.mealDone : d.mealOff);
+
+      // Sleep quality checklist
+      const doneCnt = S.stepsDone.filter(Boolean).length;
+      const sp = document.getElementById('steps-progress');
+      if (sp) sp.textContent = `${doneCnt}/${d.steps.length}`;
+      const sl = document.getElementById('steps-list');
+      if (sl) {
+        sl.innerHTML = d.steps.map((st, i) => `
+          <label class="app-subcard px-3.5 py-2.5 flex items-center gap-2.5 text-xs cursor-pointer ${S.stepsDone[i]?'opacity-70 line-through':''}">
+            <input data-st="${i}" type="checkbox" ${S.stepsDone[i]?'checked':''} class="st-chk w-4 h-4 accent-[#6540C7] shrink-0" />
+            <span>${st}</span>
+          </label>`).join('');
+        sl.querySelectorAll('.st-chk').forEach(c => c.addEventListener('change', () => {
+          S.stepsDone[Number(c.dataset.st)] = c.checked;
+          renderAll();
+        }));
+      }
+
+      // Meal
+      document.getElementById('meal-badge').textContent = S.mealState === 'on' ? d.mealOn : (S.mealState === 'done' ? d.mealDone : d.mealOff);
+
+      // Nap
+      document.getElementById('nap-lbl').textContent = S.napRunning ? d.running : (S.napSec === 0 ? d.done : d.ready);
+      document.getElementById('btn-nap-go').textContent = S.napRunning ? d.pause : d.start;
+
+      // Ring modal buttons
+      document.getElementById('btn-snooze-now').textContent = d.snoozeNow;
+      document.getElementById('btn-stop-now').textContent = d.stopNow;
+
+      // Auth header
+      const openA = document.getElementById('btn-auth-open');
+      const openP = document.getElementById('btn-prof-open');
+      if (S.user) {
+        openA.classList.add('hidden'); openP.classList.remove('hidden'); openP.classList.add('flex');
+        const nm = S.user.name || S.user.username || 'U';
+        document.getElementById('hdr-av').textContent = nm.charAt(0).toUpperCase();
+        document.getElementById('hdr-name').textContent = nm;
+        document.getElementById('hdr-dot').classList.toggle('hidden', !(S.user.statusIdx === '' || !S.user.age));
+      } else {
+        openA.classList.remove('hidden'); openP.classList.add('hidden'); openP.classList.remove('flex');
+      }
+
+      // KPIs & Chart
+      const avg = (S.logs.reduce((a,b)=>a+b,0) / S.logs.length);
+      document.getElementById('kpi-avg').textContent = avg.toFixed(1) + 'h';
+      document.getElementById('kpi-ns').textContent = `${S.noSnoozeCount}/${S.logs.length}`;
+      const score = Math.min(100, Math.round(avg * 10 + (S.noSnoozeCount / S.logs.length) * 18));
+      document.getElementById('kpi-score').textContent = score;
+      if (!document.getElementById('panel-log').classList.contains('hidden')) renderChart();
+
+      // Render Multiple Alarms list
+      const lblInp = document.getElementById('inp-alarm-label');
+      if (lblInp) lblInp.placeholder = d.labelPh;
+      const alWrap = document.getElementById('alarms-list');
+      if (alWrap) {
+        if (!S.alarms.length) {
+          alWrap.innerHTML = `<div class="text-xs text-muted py-3 col-span-full text-center">${d.emptyAlarms}</div>`;
+        } else {
+          alWrap.innerHTML = S.alarms.map(a => {
+            const allOn = a.days.every(Boolean);
+            const noneOn = a.days.every(v => !v);
+            const dayTxt = allOn ? d.fullday : (noneOn ? d.noneDays : d.days.filter((_, i) => a.days[i]).join(', '));
+            return `
+              <div class="app-subcard p-4 flex items-center justify-between gap-3 ${a.on ? '' : 'opacity-55'}">
+                <div class="min-w-0">
+                  <div class="flex items-baseline gap-2">
+                    <span class="font-mono text-2xl font-semibold">${a.time}</span>
+                    <span class="text-xs font-medium text-accent truncate">${a.label || ''}</span>
+                  </div>
+                  <div class="text-[11px] text-muted mt-0.5">${dayTxt}</div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <button data-atest="${a.id}" type="button" class="a-test w-8 h-8 rounded-lg app-card flex items-center justify-center text-muted hover:text-gold" title="Test"><i data-lucide="play" class="w-3.5 h-3.5"></i></button>
+                  <button data-adel="${a.id}" type="button" class="a-del w-8 h-8 rounded-lg app-card flex items-center justify-center text-muted hover:text-rose-400" title="Delete"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+                  <input data-atgl="${a.id}" type="checkbox" ${a.on ? 'checked' : ''} class="a-tgl w-4 h-4 accent-[#6540C7] cursor-pointer" />
+                </div>
+              </div>`;
+          }).join('');
+          alWrap.querySelectorAll('.a-tgl').forEach(c => c.addEventListener('change', () => {
+            const it = S.alarms.find(x => String(x.id) === c.dataset.atgl);
+            if (it) { it.on = c.checked; saveAlarms(); renderAll(); }
+          }));
+          alWrap.querySelectorAll('.a-del').forEach(b => b.addEventListener('click', () => {
+            S.alarms = S.alarms.filter(x => String(x.id) !== b.dataset.adel);
+            saveAlarms(); renderAll();
+          }));
+          alWrap.querySelectorAll('.a-test').forEach(b => b.addEventListener('click', () => {
+            const it = S.alarms.find(x => String(x.id) === b.dataset.atest);
+            if (it) { S.alarmTime = it.time; openRingModal(1); }
+          }));
+        }
+      }
+
+      // Repeat days selector (Mon=0 .. Sun=6)
+      const repGrid = document.getElementById('repeat-days-grid');
+      if (repGrid) {
+        const allOn = S.repeatDays.every(Boolean);
+        const noneOn = S.repeatDays.every(v => !v);
+        document.getElementById('btn-rep-all').className = `flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium ${allOn ? 'btn-primary' : 'app-subcard'}`;
+        document.getElementById('btn-rep-none').className = `flex-1 py-1.5 px-2 rounded-lg text-[11px] font-medium ${noneOn ? 'btn-primary' : 'app-subcard'}`;
+        document.getElementById('repeat-summary').textContent = allOn ? d.fullday : (noneOn ? d.noneDays : d.days.filter((_, i) => S.repeatDays[i]).join(', '));
+        repGrid.innerHTML = d.days.map((lbl, i) => `
+          <button data-day="${i}" type="button" class="rep-day-btn py-1.5 rounded-lg text-[11px] font-medium ${S.repeatDays[i] ? 'btn-primary' : 'app-subcard text-muted'}">${lbl}</button>`).join('');
+        repGrid.querySelectorAll('.rep-day-btn').forEach(b => b.addEventListener('click', () => {
+          const idx = Number(b.dataset.day);
+          S.repeatDays[idx] = !S.repeatDays[idx];
+          renderAll();
+        }));
+      }
+
+      // 3-stage progressive snooze preview strip
+      const stWrap = document.getElementById('stage-preview-strip');
+      if (stWrap) {
+        const items = [[1, d.s1], [2, d.s2], [3, d.s3]];
+        stWrap.innerHTML = items.map(([num, lbl]) => `
+          <button data-stg="${num}" type="button" class="stg-btn app-subcard px-2 py-2 rounded-lg text-center hover:border-[var(--accent)] transition-colors">
+            <div class="font-mono text-gold font-semibold">${num}</div>
+            <div class="leading-tight mt-0.5 text-muted">${lbl}</div>
+          </button>`).join('');
+        stWrap.querySelectorAll('.stg-btn').forEach(b => b.addEventListener('click', () => openRingModal(Number(b.dataset.stg))));
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderRingStage() {
+      const d = t();
+      const stage = Math.min(3, Math.max(1, S.snoozeUsed + 1));
+      document.getElementById('ring-stage-badge').textContent = `${d.stageLbl} ${stage}/3`;
+      document.getElementById('ring-time').textContent = S.alarmTime;
+      document.getElementById('ring-sound-name').textContent = S.sound === 'custom' && S.mp3Name ? S.mp3Name : d.sndOpts[S.sound];
+
+      const chip = (icon, label, active) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border ${active ? 'btn-primary' : 'app-subcard text-muted opacity-40'}">
+          <i data-lucide="${icon}" class="w-3.5 h-3.5"></i> ${label}
+        </span>`;
+
+      document.getElementById('ring-stimuli').innerHTML =
+        chip('volume-2', d.stSound, stage >= 1) +
+        chip('hand', d.stTouch, stage >= 2) +
+        chip('droplets', d.stSpray, stage >= 3);
+
+      const snBtn = document.getElementById('btn-snooze-now');
+      if (stage >= 3) {
+        snBtn.textContent = d.maxReached;
+        snBtn.disabled = true;
+        snBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      } else {
+        snBtn.textContent = `${d.snoozeNow} (+10m) → ${d.stageLbl} ${stage + 1}`;
+        snBtn.disabled = false;
+        snBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function openRingModal(startStage) {
+      if (typeof startStage === 'number') S.snoozeUsed = Math.max(0, Math.min(2, startStage - 1));
+      renderRingStage();
+      const m = document.getElementById('ring-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      playAudio(true);
+    }
+    function closeRingModal() {
+      stopAudio();
+      const m = document.getElementById('ring-modal'); m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function openAuth(mode) {
+      const d = t();
+      document.getElementById('auth-err').classList.add('hidden');
+      ['step-1','step-2','step-login'].forEach(id => document.getElementById(id).classList.add('hidden'));
+      document.getElementById(mode === 's1' ? 'step-1' : (mode === 's2' ? 'step-2' : 'step-login')).classList.remove('hidden');
+      document.getElementById('auth-title').textContent = mode === 'login' ? d.loginTitle : d.signupTitle;
+      document.getElementById('auth-sub').textContent = mode === 's1' ? d.step1 : (mode === 's2' ? d.step2 : d.loginSub);
+      const m = document.getElementById('auth-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+    }
+    function closeAuth() { const m = document.getElementById('auth-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+        function saveAlarms() {
+      try { localStorage.setItem('ct_alarms', JSON.stringify(S.alarms)); } catch(e){}
+    }
+
+    function saveUser() {
+      try {
+        if (S.user) { localStorage.setItem('ct_user', JSON.stringify(S.user)); localStorage.setItem('ct_lb', '1'); }
+        else localStorage.removeItem('ct_user');
+      } catch(e){}
+    }
+
+    // ==================== EVENTS ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('lang-sel').value = S.lang;
+      renderAll();
+
+      // Clock tick + Real Alarm Trigger
+      let lastMin = '';
+      setInterval(() => {
+        const now = new Date();
+        document.getElementById('live-clock').textContent = now.toLocaleTimeString(S.lang, { hour12: false });
+        document.getElementById('live-date').textContent = now.toLocaleDateString(S.lang, { weekday:'short', day:'numeric', month:'short' });
+        const hhmm = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+        document.getElementById('alarm-countdown').textContent = `${t().nextAlarm} ${S.alarmTime}`;
+        const dayIdx = (now.getDay() + 6) % 7;
+        if (now.getSeconds() === 0 && lastMin !== hhmm) {
+          const hit = S.alarms.find(a => a.on && a.time === hhmm && (a.days.every(v => !v) || a.days[dayIdx]));
+          if (hit) {
+            lastMin = hhmm;
+            S.alarmTime = hit.time;
+            S.snoozeUsed = 0;
+            openRingModal(1);
+          }
+        }
+      }, 1000);
+
+      // Lang & Theme
+      document.getElementById('lang-sel').addEventListener('change', e => {
+        S.lang = e.target.value; try { localStorage.setItem('ct_lang', S.lang); } catch(err){}
+        renderAll();
+      });
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        S.theme = S.theme === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ct_theme', S.theme); } catch(err){}
+        renderAll();
+      });
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        document.getElementById(`panel-${b.dataset.tab}`).classList.remove('hidden');
+        if (b.dataset.tab === 'log') renderChart();
+      }));
+
+      // Alarm controls
+      document.getElementById('inp-time').addEventListener('input', e => S.alarmTime = e.target.value || '06:30');
+      document.getElementById('btn-rep-all').addEventListener('click', () => { S.repeatDays = [true,true,true,true,true,true,true]; renderAll(); toast(t().fullday); });
+      document.getElementById('btn-rep-none').addEventListener('click', () => { S.repeatDays = [false,false,false,false,false,false,false]; renderAll(); toast(t().noneDays); });
+      document.getElementById('btn-add-alarm').addEventListener('click', () => {
+        const time = document.getElementById('inp-time').value || '06:30';
+        const label = document.getElementById('inp-alarm-label').value.trim() || `Alarm ${S.alarms.length + 1}`;
+        S.alarms.push({ id: Date.now(), time, label, days: [...S.repeatDays], on: true });
+        document.getElementById('inp-alarm-label').value = '';
+        saveAlarms();
+        renderAll();
+        toast(`${time} • ${label}`);
+      });
+      document.getElementById('chk-alarm').addEventListener('change', e => S.alarmOn = e.target.checked);
+      document.getElementById('inp-snooze').addEventListener('change', e => S.snoozeMax = Number(e.target.value));
+      document.getElementById('inp-sun').addEventListener('input', e => document.getElementById('sun-val').textContent = e.target.value + '%');
+      document.getElementById('btn-offline').addEventListener('click', () => { S.offline = !S.offline; renderAll(); });
+      document.getElementById('btn-test-alarm').addEventListener('click', () => { S.snoozeUsed = 0; openRingModal(); });
+      document.getElementById('btn-stop-now').addEventListener('click', closeRingModal);
+      document.getElementById('btn-snooze-now').addEventListener('click', () => {
+        if (S.snoozeUsed >= 2) { toast(t().maxReached); return; }
+        S.snoozeUsed++;
+        renderRingStage();
+        toast(`${t().stageLbl} ${S.snoozeUsed + 1}/3 (+10m)`);
+      });
+
+      // Sound Studio & Custom MP3
+      document.getElementById('sel-sound').addEventListener('change', e => { S.sound = e.target.value; stopAudio(); renderAll(); });
+      document.getElementById('btn-play-snd').addEventListener('click', () => playAudio(true));
+      document.getElementById('btn-stop-snd').addEventListener('click', stopAudio);
+      document.getElementById('inp-mp3').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        if (S.mp3Url) URL.revokeObjectURL(S.mp3Url);
+        S.mp3Url = URL.createObjectURL(f); S.mp3Name = f.name; S.sound = 'custom';
+        renderAll(); toast(t().toastMp3);
+      });
+      document.getElementById('btn-del-mp3').addEventListener('click', () => {
+        stopAudio(); if (S.mp3Url) URL.revokeObjectURL(S.mp3Url);
+        S.mp3Url = null; S.mp3Name = ''; S.sound = 'sunrise'; document.getElementById('inp-mp3').value = '';
+        renderAll();
+      });
+
+      // Meal timer
+      document.getElementById('btn-meal-start').addEventListener('click', () => {
+        if (S.mealTimer) clearInterval(S.mealTimer);
+        S.mealSec = 9000; S.mealState = 'on'; renderAll();
+        S.mealTimer = setInterval(() => {
+          if (S.mealSec > 0) { S.mealSec--; document.getElementById('meal-clock').textContent = fmtHMS(S.mealSec); }
+          else { clearInterval(S.mealTimer); S.mealState = 'done'; renderAll(); playAudio(false); }
+        }, 1000);
+      });
+      
+      // Bath timer (1h 30m buffer)
+      document.getElementById('btn-bath-start').addEventListener('click', () => {
+        if (S.bathTimer) clearInterval(S.bathTimer);
+        S.bathSec = 5400; S.bathState = 'on'; renderAll();
+        S.bathTimer = setInterval(() => {
+          if (S.bathSec > 0) { S.bathSec--; document.getElementById('bath-clock').textContent = fmtHMS(S.bathSec); }
+          else { clearInterval(S.bathTimer); S.bathState = 'done'; renderAll(); playCekring(); }
+        }, 1000);
+      });
+      document.getElementById('btn-bath-reset').addEventListener('click', () => {
+        if (S.bathTimer) clearInterval(S.bathTimer);
+        S.bathSec = 5400; S.bathState = 'off'; document.getElementById('bath-clock').textContent = fmtHMS(S.bathSec); renderAll();
+      });
+      document.getElementById('chk-blanket').addEventListener('change', e => {
+        S.blanketOn = e.target.checked;
+        toast(S.blanketOn ? 'mmWave: OK' : 'Sensor: OK');
+      });
+
+      document.getElementById('btn-meal-reset').addEventListener('click', () => {
+        if (S.mealTimer) clearInterval(S.mealTimer);
+        S.mealSec = 9000; S.mealState = 'off'; document.getElementById('meal-clock').textContent = fmtHMS(S.mealSec); renderAll();
+      });
+
+      // Quick Nap
+      document.querySelectorAll('.nap-btn').forEach(b => b.addEventListener('click', () => {
+        if (S.napTimer) clearInterval(S.napTimer);
+        S.napRunning = false; S.napPreset = Number(b.dataset.n); S.napSec = S.napPreset * 60;
+        document.getElementById('nap-clock').textContent = fmtMS(S.napSec);
+        document.querySelectorAll('.nap-btn').forEach(x => { x.classList.remove('btn-primary'); x.classList.add('app-subcard'); });
+        b.classList.add('btn-primary'); b.classList.remove('app-subcard');
+        renderAll();
+      }));
+      document.getElementById('btn-nap-go').addEventListener('click', () => {
+        if (S.napRunning) { clearInterval(S.napTimer); S.napRunning = false; renderAll(); }
+        else {
+          S.napRunning = true; renderAll();
+          S.napTimer = setInterval(() => {
+            if (S.napSec > 0) { S.napSec--; document.getElementById('nap-clock').textContent = fmtMS(S.napSec); }
+            else { clearInterval(S.napTimer); S.napRunning = false; renderAll(); openRingModal(); }
+          }, 1000);
+        }
+      });
+      document.getElementById('btn-nap-rst').addEventListener('click', () => {
+        if (S.napTimer) clearInterval(S.napTimer);
+        S.napRunning = false; S.napSec = S.napPreset * 60; document.getElementById('nap-clock').textContent = fmtMS(S.napSec); renderAll();
+      });
+
+      // Sleep Log
+      document.getElementById('btn-add-log').addEventListener('click', () => {
+        const hrs = Math.max(1, Math.min(14, Number(document.getElementById('inp-log-hrs').value) || 7));
+        S.logs.shift(); S.logs.push(hrs);
+        if (document.getElementById('chk-log-ns').checked) S.noSnoozeCount = Math.min(7, S.noSnoozeCount + 1);
+        renderAll(); toast(t().toastSaved);
+      });
+
+      // Auth Flow
+      document.getElementById('btn-auth-open').addEventListener('click', () => openAuth(S.loggedBefore ? 'login' : 's1'));
+      document.getElementById('close-auth').addEventListener('click', closeAuth);
+      document.getElementById('push-close').addEventListener('click', hidePushNotif);
+      document.getElementById('go-login').addEventListener('click', () => openAuth('login'));
+      document.getElementById('go-signup').addEventListener('click', () => openAuth('s1'));
+      document.getElementById('btn-su-back').addEventListener('click', () => openAuth('s1'));
+      document.getElementById('btn-su-next').addEventListener('click', () => {
+        const name = document.getElementById('su-name').value.trim();
+        const age = document.getElementById('su-age').value.trim();
+        const statusIdx = document.getElementById('su-status').value;
+        if (!name || !age) { const e = document.getElementById('auth-err'); e.textContent = t().errReq; e.classList.remove('hidden'); return; }
+        S.draft = { name, age, statusIdx }; openAuth('s2');
+      });
+      document.getElementById('btn-su-done').addEventListener('click', () => {
+        const email = document.getElementById('su-email').value.trim();
+        const username = document.getElementById('su-user').value.trim();
+        const pass = document.getElementById('su-pass').value;
+        if (!email || !username || !pass) { const e = document.getElementById('auth-err'); e.textContent = t().errReq; e.classList.remove('hidden'); return; }
+        S.user = { ...S.draft, email, username, provider: 'local' }; S.loggedBefore = true;
+        saveUser(); closeAuth(); renderAll(); toast(t().toastSaved);
+      });
+      document.getElementById('btn-li-done').addEventListener('click', () => {
+        const id = document.getElementById('li-id').value.trim();
+        const pass = document.getElementById('li-pass').value;
+        if (!id || !pass) { const e = document.getElementById('auth-err'); e.textContent = t().errReq; e.classList.remove('hidden'); return; }
+        S.user = { name: id.split('@')[0], username: id.split('@')[0], email: id.includes('@')?id:`${id}@circatech.app`, age: '20', statusIdx: '0', provider: 'local' };
+        S.loggedBefore = true; saveUser(); closeAuth(); renderAll(); toast(t().toastSaved);
+      });
+      const googleLogin = () => {
+        S.user = { name: 'Google User', username: 'google_user', email: 'user@gmail.com', age: '', statusIdx: '', provider: 'google' };
+        S.loggedBefore = true; saveUser(); closeAuth(); renderAll(); toast(t().completeProfileMsg);
+      };
+      document.getElementById('btn-google-1').addEventListener('click', googleLogin);
+      document.getElementById('btn-google-2').addEventListener('click', googleLogin);
+
+      // Profile Modal
+      document.getElementById('btn-prof-open').addEventListener('click', () => {
+        if (!S.user) return;
+        document.getElementById('pf-av').textContent = (S.user.name || 'U').charAt(0).toUpperCase();
+        document.getElementById('pf-prov').textContent = S.user.provider === 'google' ? t().googleAcct : t().localAcct;
+        document.getElementById('pf-name').value = S.user.name || '';
+        document.getElementById('pf-age').value = S.user.age || '';
+        document.getElementById('pf-user').textContent = S.user.username || '-';
+        document.getElementById('pf-email').textContent = S.user.email || '-';
+        document.getElementById('pf-warn').classList.toggle('hidden', Boolean(S.user.age && S.user.statusIdx !== ''));
+        renderAll();
+        const m = document.getElementById('prof-modal'); m.classList.remove('hidden'); m.classList.add('flex');
+      });
+      document.getElementById('close-prof').addEventListener('click', () => { const m = document.getElementById('prof-modal'); m.classList.add('hidden'); m.classList.remove('flex'); });
+      document.getElementById('btn-pf-save').addEventListener('click', () => {
+        if (!S.user) return;
+        S.user.name = document.getElementById('pf-name').value.trim() || S.user.name;
+        S.user.age = document.getElementById('pf-age').value.trim();
+        S.user.statusIdx = document.getElementById('pf-status').value;
+        saveUser(); document.getElementById('prof-modal').classList.add('hidden'); document.getElementById('prof-modal').classList.remove('flex');
+        renderAll(); toast(t().toastSaved);
+      });
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        S.user = null; S.loggedBefore = true; saveUser();
+        document.getElementById('prof-modal').classList.add('hidden'); document.getElementById('prof-modal').classList.remove('flex');
+        renderAll(); openAuth('login');
+      });
+    });
+  </script>
+</body>
+</html>
