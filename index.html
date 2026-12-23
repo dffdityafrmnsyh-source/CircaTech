@@ -900,7 +900,7 @@
       </div>
 
       <div class="app-card rounded-xl p-6 space-y-3">
-        <h2 class="text-sm font-bold" data-k="weeklyTrend"></h2>
+        <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-bold" data-k="weeklyTrend"></h2><span id="ct-sync-badge" class="text-[11px] font-mono px-2.5 py-1 rounded-full app-subcard text-muted">Local Mode</span></div>
         <div class="relative h-64 w-full"><canvas id="sleepChart"></canvas></div>
       </div>
 
@@ -1209,6 +1209,13 @@
       if (u) S.user = JSON.parse(u);
       const al = localStorage.getItem('ct_alarms');
       if (al) S.alarms = JSON.parse(al);
+      const lg = localStorage.getItem('ct_logs');
+      if (lg) {
+        const parsedLogs = JSON.parse(lg);
+        if (Array.isArray(parsedLogs) && parsedLogs.length) S.logs = parsedLogs.slice(-7).map(n => Number(n) || 7);
+      }
+      const ns = localStorage.getItem('ct_ns');
+      if (ns !== null) S.noSnoozeCount = Math.max(0, Math.min(7, Number(ns) || 0));
     } catch(e){}
 
     const t = () => L[S.lang] || L.id;
@@ -1328,6 +1335,100 @@
 
     // ==================== CHART ====================
     let chart = null;
+    // ==================== AUTO PROGRESS & CLOUD SYNC ====================
+    function saveLocalLogs() {
+      try {
+        localStorage.setItem('ct_logs', JSON.stringify(S.logs));
+        localStorage.setItem('ct_ns', String(S.noSnoozeCount));
+      } catch(e) {}
+    }
+
+    function setSyncBadge(mode) {
+      const el = document.getElementById('ct-sync-badge');
+      if (!el) return;
+      if (mode === 'cloud') {
+        el.textContent = 'Cloud Synced';
+        el.className = 'text-[11px] font-mono px-2.5 py-1 rounded-full app-subcard text-accent';
+        el.style.color = 'var(--ok)';
+      } else if (mode === 'syncing') {
+        el.textContent = 'Syncing...';
+        el.className = 'text-[11px] font-mono px-2.5 py-1 rounded-full app-subcard text-gold';
+        el.style.color = '';
+      } else {
+        el.textContent = 'Local Mode';
+        el.className = 'text-[11px] font-mono px-2.5 py-1 rounded-full app-subcard text-muted';
+        el.style.color = '';
+      }
+    }
+
+    function applyCloudLogs(rows, summary) {
+      if (!Array.isArray(rows) || rows.length === 0) return;
+      const hrs = rows.slice(-7).map(r => Math.max(0.25, Math.min(16, Number(r.hours) || 7)));
+      // Pad with existing local baseline only if fewer than 7 days logged yet
+      if (hrs.length < 7) {
+        S.logs = S.logs.slice(0, 7 - hrs.length).concat(hrs);
+      } else {
+        S.logs = hrs;
+      }
+      if (summary && typeof summary.noSnoozeCount === 'number') {
+        S.noSnoozeCount = Math.max(0, Math.min(7, summary.noSnoozeCount));
+      }
+      saveLocalLogs();
+      renderAll();
+    setTimeout(fetchCloudLogs, 900);
+      setSyncBadge('cloud');
+    }
+
+    async function fetchCloudLogs() {
+      const base = (window.CIRCATECH_API_URL || '').replace(/\/+$/, '');
+      const tok = (() => { try { return localStorage.getItem('ct_jwt') || ''; } catch { return ''; } })();
+      if (!base || !tok) { setSyncBadge('local'); return; }
+      try {
+        setSyncBadge('syncing');
+        const res = await fetch(`${base}/api/sleep-logs?limit=7`, {
+          headers: { 'Authorization': `Bearer ${tok}` }
+        });
+        if (!res.ok) { setSyncBadge('local'); return; }
+        const data = await res.json();
+        if (data && data.ok) {
+          applyCloudLogs(data.logs, data.summary);
+          if (!data.logs || data.logs.length === 0) setSyncBadge('cloud');
+        }
+      } catch(e) {
+        setSyncBadge('local');
+      }
+    }
+
+    async function recordSleepLog(hours, noSnooze, source) {
+      const cleanH = Math.max(0.25, Math.min(16, Number(Number(hours).toFixed(2)) || 7));
+      const nsVal = noSnooze ? 1 : 0;
+      S.logs.shift();
+      S.logs.push(cleanH);
+      if (nsVal) S.noSnoozeCount = Math.min(7, S.noSnoozeCount + 1);
+      saveLocalLogs();
+      renderAll();
+
+      const base = (window.CIRCATECH_API_URL || '').replace(/\/+$/, '');
+      const tok = (() => { try { return localStorage.getItem('ct_jwt') || ''; } catch { return ''; } })();
+      if (!base || !tok) { setSyncBadge('local'); return; }
+      try {
+        setSyncBadge('syncing');
+        const res = await fetch(`${base}/api/sleep-logs`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${tok}` },
+          body: JSON.stringify({ hours: cleanH, no_snooze: nsVal, source: source || 'web' })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ok) applyCloudLogs(data.logs, data.summary);
+        } else {
+          setSyncBadge('local');
+        }
+      } catch(e) {
+        setSyncBadge('local');
+      }
+    }
+
     function renderChart() {
       const ctx = document.getElementById('sleepChart');
       if (!ctx) return;
@@ -1819,7 +1920,7 @@
         b.classList.add('active');
         document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
         document.getElementById(`panel-${b.dataset.tab}`).classList.remove('hidden');
-        if (b.dataset.tab === 'log') renderChart();
+        if (b.dataset.tab === 'log') { renderChart(); fetchCloudLogs(); }
       }));
 
       // Alarm controls
@@ -1849,8 +1950,22 @@
       };
 
       const bUP = document.getElementById('btn-upgrade-pro'); if (bUP) bUP.addEventListener('click', () => { if (S.user) { document.getElementById('btn-prof-open').click(); } else { openAuth('s1'); } });
-      document.getElementById('btn-test-alarm').addEventListener('click', () => { S.snoozeUsed = 0; openRingModal(); });
-      document.getElementById('btn-stop-now').addEventListener('click', closeRingModal);
+      document.getElementById('btn-test-alarm').addEventListener('click', () => { S.snoozeUsed = 0; S.ringSource = 'test'; openRingModal(); });
+      document.getElementById('btn-stop-now').addEventListener('click', () => {
+        const srcKind = S.ringSource || 'alarm';
+        const usedNoSnooze = (S.snoozeUsed || 0) === 0;
+        closeRingModal();
+        if (srcKind === 'nap') {
+          const napHrs = Math.max(0.25, (Number(S.napPreset) || 20) / 60);
+          recordSleepLog(napHrs, usedNoSnooze, 'nap');
+          toast(t().toastSaved + ' • Nap logged');
+        } else if (srcKind === 'alarm') {
+          const estHrs = Number(document.getElementById('inp-log-hrs')?.value) || 7;
+          recordSleepLog(estHrs, usedNoSnooze, 'alarm');
+          toast(t().toastSaved + ' • Progress synced');
+        }
+        S.ringSource = 'alarm';
+      });
       document.getElementById('btn-snooze-now').addEventListener('click', () => {
         const maxSt = S.tier === 'core' ? 2 : 3;
         if (S.snoozeUsed >= maxSt - 1) { toast(t().maxReached); return; }
@@ -1923,7 +2038,7 @@
           S.napRunning = true; renderAll();
           S.napTimer = setInterval(() => {
             if (S.napSec > 0) { S.napSec--; document.getElementById('nap-clock').textContent = fmtMS(S.napSec); }
-            else { clearInterval(S.napTimer); S.napRunning = false; renderAll(); openRingModal(); }
+            else { clearInterval(S.napTimer); S.napRunning = false; S.ringSource = 'nap'; renderAll(); openRingModal(); }
           }, 1000);
         }
       });
@@ -1934,10 +2049,10 @@
 
       // Sleep Log
       document.getElementById('btn-add-log').addEventListener('click', () => {
-        const hrs = Math.max(1, Math.min(14, Number(document.getElementById('inp-log-hrs').value) || 7));
-        S.logs.shift(); S.logs.push(hrs);
-        if (document.getElementById('chk-log-ns').checked) S.noSnoozeCount = Math.min(7, S.noSnoozeCount + 1);
-        renderAll(); toast(t().toastSaved);
+        const hrs = Math.max(0.25, Math.min(14, Number(document.getElementById('inp-log-hrs').value) || 7));
+        const nsOk = document.getElementById('chk-log-ns').checked;
+        recordSleepLog(hrs, nsOk, 'manual');
+        toast(t().toastSaved);
       });
 
       // ==================== DOB SELECTS, EYE TOGGLES, OTP & GOOGLE ====================
