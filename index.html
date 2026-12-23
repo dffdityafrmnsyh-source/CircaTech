@@ -1292,10 +1292,19 @@
         for (let i=0;i<d.length;i++){const w=Math.random()*2-1;b0=0.997*b0+w*0.029;b1=0.985*b1+w*0.032;b2=0.95*b2+w*0.048;d[i]=(b0+b1+b2+w*0.05)*0.3;}
         const s = audioCtx.createBufferSource(); s.buffer = buf; s.loop = true;
         const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1000;
-        const g = audioCtx.createGain(); g.gain.value = 0.25;
+        const g = audioCtx.createGain(); g.gain.value = 0.42;
         s.connect(f); f.connect(g); g.connect(audioCtx.destination); s.start(); noiseSrc = s;
       } catch(e){}
     }
+    // Unlock Web Audio API on first user gesture so scheduled alarms always ring
+    ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
+      window.addEventListener(evt, () => {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+        } catch(e) {}
+      }, { once: true, passive: true });
+    });
     function playAudio(loop) {
       stopAudio();
       if (S.sound === 'custom' && S.mp3Url) {
@@ -1303,15 +1312,15 @@
         el.play().catch(()=>{}); return;
       }
       const fire = () => {
-        if (S.sound === 'sunrise') playTone([392, 493.88, 587.33, 783.99], 'sine', 0.16, 0.7, 0.13);
-        else if (S.sound === 'bell') playTone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.13, 0.55, 0.1);
-        else if (S.sound === 'pulse') playTone([880, 0.01, 880], 'sine', 0.2, 0.14, 0.12);
+        if (S.sound === 'sunrise') playTone([392, 493.88, 587.33, 783.99], 'sine', 0.16, 0.7, 0.36);
+        else if (S.sound === 'bell') playTone([523.25, 659.25, 783.99, 1046.5], 'triangle', 0.13, 0.55, 0.30);
+        else if (S.sound === 'pulse') playTone([880, 0.01, 880], 'sine', 0.2, 0.14, 0.32);
         else if (S.sound === 'rain') playRain();
-        else if (S.sound === 'zen') playTone([196, 293.66, 392], 'sine', 0.22, 1.4, 0.14);
-        else if (S.sound === 'breeze') playTone([329.63, 392, 440, 392], 'sine', 0.28, 0.9, 0.09);
-        else if (S.sound === 'harp') playTone([523.25, 659.25, 783.99, 987.77, 1174.66, 1318.5], 'triangle', 0.08, 0.45, 0.09);
-        else if (S.sound === 'warmth') playTone([220, 277.18, 329.63, 440], 'sine', 0.18, 1.1, 0.13);
-        else if (S.sound === 'digital') playTone([1046.5, 0.01, 1046.5, 0.01, 1046.5, 0.01, 1046.5], 'square', 0.11, 0.08, 0.06);
+        else if (S.sound === 'zen') playTone([196, 293.66, 392], 'sine', 0.22, 1.4, 0.38);
+        else if (S.sound === 'breeze') playTone([329.63, 392, 440, 392], 'sine', 0.28, 0.9, 0.28);
+        else if (S.sound === 'harp') playTone([523.25, 659.25, 783.99, 987.77, 1174.66, 1318.5], 'triangle', 0.08, 0.45, 0.28);
+        else if (S.sound === 'warmth') playTone([220, 277.18, 329.63, 440], 'sine', 0.18, 1.1, 0.36);
+        else if (S.sound === 'digital') playTone([1046.5, 0.01, 1046.5, 0.01, 1046.5, 0.01, 1046.5], 'square', 0.11, 0.08, 0.20);
       };
       fire();
       if (loop && S.sound !== 'rain') loopId = setInterval(fire, 2400);
