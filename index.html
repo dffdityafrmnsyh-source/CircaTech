@@ -2,8 +2,10 @@
 <html lang="id" class="dark">
 <head>
   <script>
-    window.CIRCATECH_API_URL = "https://circatech-backend-version-production.up.railway.app/";
+    window.CIRCATECH_API_URL = "https://circatech-backend-version-production.up.railway.app";
+    window.GOOGLE_CLIENT_ID = "229204444919-re18rjud1v6cbu6cm276h00jefd6qtc9.apps.googleusercontent.com";
   </script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CircaTech</title>
@@ -481,7 +483,7 @@
           <button id="btn-gp-custom" type="button" class="w-full py-2 rounded-lg text-xs font-semibold bg-[#1A73E8] text-white hover:bg-[#1662C4]">Continue</button>
         </div>
       </div>
-      <p class="text-[10px] text-gray-500 text-center">Simulasi tampilan OAuth Google untuk prototipe web.</p>
+      <div id="google-real-btn-wrap" class="hidden flex-col items-center gap-2 py-2"><div id="google-real-btn"></div><p class="text-[11px] text-[#5f6368]">Login resmi dengan Google OAuth 2.0.</p></div><p id="google-sim-note" class="text-[10px] text-[#5f6368] text-center">Simulasi tampilan OAuth Google (hanya muncul jika offline/origin belum terdaftar).</p>
     </div>
   </div>
 
@@ -2053,10 +2055,75 @@
         openAuth('otp');
       };
 
-      // Google Account Picker (Simulated OAuth)
+      // Google Sign-In: REAL Google Identity Services (OAuth 2.0 -> Railway /api/auth/google)
+      let gsiReady = false;
+      const handleRealGoogleCredential = async (response) => {
+        const idToken = response && response.credential;
+        if (!idToken) { toast('Token Google tidak diterima.'); return; }
+        const apiBase = AuthService.getApiBase();
+        if (!apiBase) { toast('URL Backend belum dikonfigurasi.'); return; }
+        try {
+          const resp = await fetch(`${apiBase}/api/auth/google`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ idToken })
+          });
+          const data = await resp.json();
+          if (!resp.ok) { toast(data.error || 'Verifikasi Google gagal.'); return; }
+          try { localStorage.setItem('ct_jwt', data.token); } catch {}
+          S.user = data.user;
+          S.tier = data.user.tier || 'pro';
+          S.loggedBefore = true;
+          try { localStorage.setItem('ct_tier', S.tier); } catch {}
+          saveUser(); closeGooglePicker(); closeAuth(); renderAll();
+          if (data.profileIncomplete || !S.user.dob || S.user.statusIdx === '') {
+            document.getElementById('btn-prof-open').click();
+            toast('Akun Google terdaftar — silakan lengkapi profil');
+          } else {
+            toast(`Masuk sebagai ${S.user.username || S.user.name} (Google)`);
+          }
+        } catch (err) {
+          toast(`Gagal koneksi backend Google: ${err && err.message ? err.message : 'CORS/Network'}`);
+        }
+      };
+
       const openGooglePicker = () => {
         const m = document.getElementById('google-picker-modal');
+        const realWrap = document.getElementById('google-real-btn-wrap');
+        const simNote = document.getElementById('google-sim-note');
+        const clientId = (window.GOOGLE_CLIENT_ID || '').trim();
+        const isLiveHost = location.protocol === 'https:' || location.hostname === 'localhost';
         m.classList.remove('hidden'); m.classList.add('flex');
+
+        if (clientId && isLiveHost && window.google && google.accounts && google.accounts.id && realWrap) {
+          // Hide simulated account rows and render the REAL Google Sign-In button
+          m.querySelectorAll('.gp-acct, #btn-gp-custom, #gp-custom-email').forEach(el => {
+            const p = el.closest('div.space-y-2, div.pt-2') || el;
+            if (p !== realWrap && !p.contains(realWrap)) p.classList.add('hidden');
+          });
+          if (simNote) simNote.classList.add('hidden');
+          realWrap.classList.remove('hidden');
+          realWrap.classList.add('flex');
+          if (!gsiReady) {
+            google.accounts.id.initialize({
+              client_id: clientId,
+              callback: handleRealGoogleCredential,
+              auto_select: false
+            });
+            gsiReady = true;
+          }
+          const btnEl = document.getElementById('google-real-btn');
+          if (btnEl) {
+            btnEl.innerHTML = '';
+            google.accounts.id.renderButton(btnEl, {
+              theme: 'outline',
+              size: 'large',
+              text: 'continue_with',
+              width: 280,
+              shape: 'pill'
+            });
+          }
+        }
       };
       const closeGooglePicker = () => {
         const m = document.getElementById('google-picker-modal');
@@ -2212,7 +2279,7 @@
             });
             return;
           } catch (e) {
-            showSuErr('Tidak dapat terhubung ke server backend OTP. Periksa URL API.', null);
+            showSuErr(`Gagal terhubung ke server (${e && e.message ? e.message : 'CORS/Network'}). Pastikan CLIENT_ORIGIN di Railway cocok.`, null);
             return;
           }
         }
@@ -2414,8 +2481,8 @@
               sentReal: Boolean(data.sentReal), remoteUserId: data.userId, code: data.devOtp || ''
             });
             return;
-          } catch {
-            showLiErr('Tidak dapat terhubung ke server backend OTP. Periksa URL API.', false);
+          } catch (err) {
+            showLiErr(`Gagal terhubung ke server (${err && err.message ? err.message : 'CORS/Network'}). Pastikan CLIENT_ORIGIN di Railway cocok.`, false);
             return;
           }
         }
