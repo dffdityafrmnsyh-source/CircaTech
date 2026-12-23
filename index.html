@@ -211,6 +211,54 @@
       50% { border-color: var(--accent); }
     }
     .ringing { animation: subtlePulse 1.4s ease-in-out infinite; }
+
+    /* Cookie Consent Banner & Modal */
+    @keyframes cookieSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    #cookie-banner {
+      background: color-mix(in srgb, var(--card) 94%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--borderStrong);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.38);
+      animation: cookieSlideUp 0.28s ease-out;
+    }
+    html:not(.dark) #cookie-banner {
+      box-shadow: 0 14px 36px rgba(24, 18, 43, 0.14);
+    }
+    .ck-toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      border-radius: 9999px;
+      background: var(--border);
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .ck-toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #FFFFFF;
+      transition: transform 0.18s ease;
+    }
+    .ck-toggle.on {
+      background: var(--btnBg);
+    }
+    .ck-toggle.on::after {
+      transform: translateX(18px);
+    }
+    .ck-toggle.locked {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
   </style>
 </head>
 <body class="antialiased">
@@ -2296,7 +2344,12 @@
               })
             });
             const data = await resp.json();
-            if (!resp.ok) { showSuErr(data.error || 'Gagal mendaftar.', isEmail ? emailEl : phoneEl); return; }
+            if (!resp.ok) {
+              const errMsg = data.error || 'Gagal mendaftar.';
+              const errEl = /username/i.test(errMsg) ? userEl : (/password/i.test(errMsg) ? passEl : (isEmail ? emailEl : phoneEl));
+              showSuErr(errMsg, errEl);
+              return;
+            }
             sendOTP(channel, data.destination || dest, 'signup', { ...S.draft, email: isEmail ? dest : '', phone: !isEmail ? dest : '', username, password: pass }, {
               sentReal: Boolean(data.sentReal),
               remoteUserId: data.userId,
@@ -2564,12 +2617,290 @@
         saveUser(); document.getElementById('prof-modal').classList.add('hidden'); document.getElementById('prof-modal').classList.remove('flex');
         renderAll(); toast(t().toastSaved);
       });
+
+      // Keyboard Enter navigation: submit/advance the active auth step or modal effortlessly
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter') return;
+        const tag = (e.target && e.target.tagName || '').toLowerCase();
+        if (tag === 'textarea' || tag === 'button' || tag === 'select') return;
+
+        const isVisible = (id) => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        };
+        const clickBtn = (id) => {
+          const b = document.getElementById(id);
+          if (b && !b.disabled) { e.preventDefault(); b.click(); }
+        };
+
+        if (isVisible('google-picker-modal') && e.target && e.target.id === 'gp-custom-email') {
+          return clickBtn('btn-gp-custom');
+        }
+        if (isVisible('auth-modal')) {
+          if (isVisible('step-1')) return clickBtn('btn-su-next');
+          if (isVisible('step-2')) return clickBtn('btn-su-done');
+          if (isVisible('step-otp')) return clickBtn('btn-otp-verify');
+          if (isVisible('step-login')) return clickBtn('btn-li-done');
+        }
+        if (isVisible('prof-modal')) {
+          return clickBtn('btn-pf-save');
+        }
+        if (e.target && e.target.id === 'inp-log-hrs') {
+          return clickBtn('btn-add-log');
+        }
+      });
+
       document.getElementById('btn-logout').addEventListener('click', () => {
         AuthService.clearSession(); S.user = null; S.loggedBefore = true; saveUser();
         document.getElementById('prof-modal').classList.add('hidden'); document.getElementById('prof-modal').classList.remove('flex');
         renderAll(); openAuth('entry');
       });
     });
+  </script>
+
+  <!-- Cookie Consent Banner -->
+  <div id="cookie-banner" role="dialog" aria-live="polite" aria-label="Cookie preferences" class="hidden fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 sm:max-w-lg z-[85] rounded-2xl p-4 sm:p-5">
+    <div class="flex items-start gap-3">
+      <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accentSoft);">
+        <i data-lucide="cookie" class="w-4.5 h-4.5"></i>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div id="ck-title" class="text-[13.5px] font-bold tracking-tight" style="color: var(--text);">Privasi & Cookie</div>
+        <p id="ck-desc" class="text-[11.5px] leading-relaxed mt-1" style="color: var(--muted);">
+          CircaTech memakai penyimpanan browser & cookie esensial agar login, tema, dan bahasa tetap tersimpan. Izinkan cookie opsional untuk membantu kami meningkatkan kualitas aplikasi.
+        </p>
+        <div class="flex flex-wrap items-center gap-2 mt-3.5">
+          <button id="btn-ck-accept" type="button" class="px-3.5 py-2 rounded-xl text-[12px] font-semibold transition cursor-pointer" style="background: var(--btnBg); color: var(--btnText);">Terima Semua</button>
+          <button id="btn-ck-essential" type="button" class="px-3.5 py-2 rounded-xl text-[12px] font-semibold transition cursor-pointer" style="background: var(--card2); color: var(--text); border: 1px solid var(--border);">Esensial Saja</button>
+          <button id="btn-ck-custom" type="button" class="px-2.5 py-2 rounded-xl text-[11.5px] font-medium underline underline-offset-2 transition cursor-pointer" style="color: var(--muted);">Atur</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookie Preferences Modal -->
+  <div id="cookie-modal" role="dialog" aria-modal="true" aria-label="Cookie settings" class="hidden fixed inset-0 z-[95] items-center justify-center p-4" style="background: rgba(8, 7, 12, 0.72); backdrop-filter: blur(6px);">
+    <div class="w-full max-w-md rounded-2xl p-5" style="background: var(--card); border: 1px solid var(--borderStrong);">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <i data-lucide="shield-check" class="w-5 h-5" style="color: var(--accentSoft);"></i>
+          <h3 id="ckm-title" class="text-[15px] font-bold" style="color: var(--text);">Pengaturan Cookie</h3>
+        </div>
+        <button id="btn-ckm-close" type="button" aria-label="Close" class="p-1.5 rounded-lg transition cursor-pointer" style="color: var(--muted); background: var(--card2);">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p id="ckm-sub" class="text-[11.5px] mt-1.5 leading-relaxed" style="color: var(--muted);">
+        Pilih kategori cookie yang ingin kamu aktifkan di perangkat ini.
+      </p>
+
+      <div class="mt-4 space-y-2.5">
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl" style="background: var(--card2); border: 1px solid var(--border);">
+          <div>
+            <div id="ckm-ess-t" class="text-[12.5px] font-semibold" style="color: var(--text);">Cookie Esensial</div>
+            <div id="ckm-ess-d" class="text-[11px] mt-0.5 leading-snug" style="color: var(--muted);">Wajib agar sesi login, keamanan akun, dan OTP berfungsi normal.</div>
+          </div>
+          <div class="ck-toggle on locked" role="switch" aria-checked="true" aria-disabled="true"></div>
+        </div>
+
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl" style="background: var(--card2); border: 1px solid var(--border);">
+          <div>
+            <div id="ckm-pref-t" class="text-[12.5px] font-semibold" style="color: var(--text);">Preferensi</div>
+            <div id="ckm-pref-d" class="text-[11px] mt-0.5 leading-snug" style="color: var(--muted);">Menyimpan pilihan tema gelap/terang, bahasa, dan tampilan alarm.</div>
+          </div>
+          <button id="tog-ck-pref" type="button" class="ck-toggle on" role="switch" aria-checked="true"></button>
+        </div>
+
+        <div class="flex items-start justify-between gap-3 p-3 rounded-xl" style="background: var(--card2); border: 1px solid var(--border);">
+          <div>
+            <div id="ckm-ana-t" class="text-[12.5px] font-semibold" style="color: var(--text);">Analitik</div>
+            <div id="ckm-ana-d" class="text-[11px] mt-0.5 leading-snug" style="color: var(--muted);">Data penggunaan anonim untuk membantu penyempurnaan fitur CircaTech.</div>
+          </div>
+          <button id="tog-ck-ana" type="button" class="ck-toggle on" role="switch" aria-checked="true"></button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button id="btn-ckm-save" type="button" class="px-3.5 py-2 rounded-xl text-[12px] font-semibold transition cursor-pointer" style="background: var(--card2); color: var(--text); border: 1px solid var(--border);">Simpan Pilihan</button>
+        <button id="btn-ckm-accept" type="button" class="px-3.5 py-2 rounded-xl text-[12px] font-semibold transition cursor-pointer" style="background: var(--btnBg); color: var(--btnText);">Terima Semua</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Floating Cookie Re-open Chip (visible after user makes a choice) -->
+  <button id="btn-cookie-reopen" type="button" aria-label="Cookie settings" title="Cookie settings" class="hidden fixed bottom-3 left-3 z-[40] w-8 h-8 rounded-full items-center justify-center transition opacity-60 hover:opacity-100 cursor-pointer" style="background: var(--card); border: 1px solid var(--border); color: var(--muted);">
+    <i data-lucide="cookie" class="w-3.5 h-3.5"></i>
+  </button>
+
+  <script>
+    (function initCookieConsent() {
+      const KEY = 'circatech_cookie_consent';
+      const COPY = {
+        id: {
+          title: 'Privasi & Cookie',
+          desc: 'CircaTech memakai penyimpanan browser & cookie esensial agar login, tema, dan bahasa tetap tersimpan. Izinkan cookie opsional untuk membantu kami meningkatkan kualitas aplikasi.',
+          accept: 'Terima Semua',
+          essential: 'Esensial Saja',
+          custom: 'Atur',
+          mTitle: 'Pengaturan Cookie',
+          mSub: 'Pilih kategori cookie yang ingin kamu aktifkan di perangkat ini.',
+          essT: 'Cookie Esensial',
+          essD: 'Wajib agar sesi login, keamanan akun, dan OTP berfungsi normal.',
+          prefT: 'Preferensi',
+          prefD: 'Menyimpan pilihan tema gelap/terang, bahasa, dan tampilan alarm.',
+          anaT: 'Analitik',
+          anaD: 'Data penggunaan anonim untuk membantu penyempurnaan fitur CircaTech.',
+          save: 'Simpan Pilihan',
+          reopen: 'Pengaturan Cookie'
+        },
+        en: {
+          title: 'Privacy & Cookies',
+          desc: 'CircaTech uses essential cookies and browser storage to keep your login, theme, and language working. Allow optional cookies to help us improve the app experience.',
+          accept: 'Accept All',
+          essential: 'Essential Only',
+          custom: 'Customize',
+          mTitle: 'Cookie Preferences',
+          mSub: 'Choose which cookie categories you want enabled on this device.',
+          essT: 'Essential Cookies',
+          essD: 'Required for login sessions, account security, and OTP verification.',
+          prefT: 'Preferences',
+          prefD: 'Remembers your dark/light theme, language, and alarm UI choices.',
+          anaT: 'Analytics',
+          anaD: 'Anonymous usage insights to help improve CircaTech features.',
+          save: 'Save Preferences',
+          reopen: 'Cookie Settings'
+        },
+        ru: {
+          title: 'Конфиденциальность и cookie',
+          desc: 'CircaTech использует необходимые cookie и хранилище браузера для входа, темы и языка. Разрешите необязательные cookie, чтобы улучшить работу приложения.',
+          accept: 'Принять все',
+          essential: 'Только нужные',
+          custom: 'Настроить',
+          mTitle: 'Настройки cookie',
+          mSub: 'Выберите категории cookie, которые хотите включить на этом устройстве.',
+          essT: 'Обязательные cookie',
+          essD: 'Необходимы для входа, безопасности аккаунта и проверки OTP.',
+          prefT: 'Предпочтения',
+          prefD: 'Сохраняют тёмную/светлую тему, язык и настройки интерфейса.',
+          anaT: 'Аналитика',
+          anaD: 'Анонимная статистика использования для улучшения CircaTech.',
+          save: 'Сохранить',
+          reopen: 'Настройки cookie'
+        }
+      };
+
+      const getLang = () => {
+        try { return (typeof S !== 'undefined' && S.lang) ? S.lang : (document.getElementById('lang-sel')?.value || 'id'); }
+        catch { return 'id'; }
+      };
+
+      const applyCopy = () => {
+        const lang = getLang();
+        const c = COPY[lang] || COPY.en;
+        const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        set('ck-title', c.title);
+        set('ck-desc', c.desc);
+        set('btn-ck-accept', c.accept);
+        set('btn-ck-essential', c.essential);
+        set('btn-ck-custom', c.custom);
+        set('ckm-title', c.mTitle);
+        set('ckm-sub', c.mSub);
+        set('ckm-ess-t', c.essT);
+        set('ckm-ess-d', c.essD);
+        set('ckm-pref-t', c.prefT);
+        set('ckm-pref-d', c.prefD);
+        set('ckm-ana-t', c.anaT);
+        set('ckm-ana-d', c.anaD);
+        set('btn-ckm-save', c.save);
+        set('btn-ckm-accept', c.accept);
+        const reopen = document.getElementById('btn-cookie-reopen');
+        if (reopen) { reopen.title = c.reopen; reopen.setAttribute('aria-label', c.reopen); }
+      };
+
+      const readConsent = () => {
+        try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; }
+      };
+      const saveConsent = (pref, ana) => {
+        const payload = { essential: true, preferences: Boolean(pref), analytics: Boolean(ana), decidedAt: new Date().toISOString() };
+        try { localStorage.setItem(KEY, JSON.stringify(payload)); } catch {}
+        window.CIRCATECH_COOKIE_CONSENT = payload;
+        const b = document.getElementById('cookie-banner');
+        const m = document.getElementById('cookie-modal');
+        const r = document.getElementById('btn-cookie-reopen');
+        if (b) b.classList.add('hidden');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        if (r) { r.classList.remove('hidden'); r.classList.add('flex'); }
+      };
+
+      const setToggle = (id, on) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('on', Boolean(on));
+        el.setAttribute('aria-checked', on ? 'true' : 'false');
+      };
+
+      const openModal = () => {
+        applyCopy();
+        const cur = readConsent() || { preferences: true, analytics: true };
+        setToggle('tog-ck-pref', cur.preferences);
+        setToggle('tog-ck-ana', cur.analytics);
+        const m = document.getElementById('cookie-modal');
+        if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        if (window.lucide && window.lucide.createIcons) lucide.createIcons();
+      };
+      window.openCookieSettings = openModal;
+
+      document.addEventListener('DOMContentLoaded', () => {
+        applyCopy();
+        if (window.lucide && window.lucide.createIcons) lucide.createIcons();
+
+        const existing = readConsent();
+        const banner = document.getElementById('cookie-banner');
+        const reopen = document.getElementById('btn-cookie-reopen');
+        if (existing) {
+          window.CIRCATECH_COOKIE_CONSENT = existing;
+          if (reopen) { reopen.classList.remove('hidden'); reopen.classList.add('flex'); }
+        } else if (banner) {
+          setTimeout(() => { banner.classList.remove('hidden'); if (window.lucide && window.lucide.createIcons) lucide.createIcons(); }, 300);
+        }
+
+        document.getElementById('btn-ck-accept')?.addEventListener('click', () => saveConsent(true, true));
+        document.getElementById('btn-ck-essential')?.addEventListener('click', () => saveConsent(false, false));
+        document.getElementById('btn-ck-custom')?.addEventListener('click', openModal);
+        document.getElementById('btn-cookie-reopen')?.addEventListener('click', openModal);
+
+        document.getElementById('btn-ckm-close')?.addEventListener('click', () => {
+          const m = document.getElementById('cookie-modal');
+          if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        });
+        document.getElementById('cookie-modal')?.addEventListener('click', (e) => {
+          if (e.target.id === 'cookie-modal') {
+            e.target.classList.add('hidden'); e.target.classList.remove('flex');
+          }
+        });
+        document.getElementById('tog-ck-pref')?.addEventListener('click', (e) => {
+          const on = !e.currentTarget.classList.contains('on');
+          setToggle('tog-ck-pref', on);
+        });
+        document.getElementById('tog-ck-ana')?.addEventListener('click', (e) => {
+          const on = !e.currentTarget.classList.contains('on');
+          setToggle('tog-ck-ana', on);
+        });
+        document.getElementById('btn-ckm-save')?.addEventListener('click', () => {
+          const pref = document.getElementById('tog-ck-pref')?.classList.contains('on');
+          const ana = document.getElementById('tog-ck-ana')?.classList.contains('on');
+          saveConsent(pref, ana);
+        });
+        document.getElementById('btn-ckm-accept')?.addEventListener('click', () => saveConsent(true, true));
+        document.getElementById('lang-sel')?.addEventListener('change', () => setTimeout(applyCopy, 20));
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            const m = document.getElementById('cookie-modal');
+            if (m && !m.classList.contains('hidden')) { m.classList.add('hidden'); m.classList.remove('flex'); }
+          }
+        });
+      });
+    })();
   </script>
 </body>
 </html>
